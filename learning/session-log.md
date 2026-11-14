@@ -42,3 +42,19 @@
 - Learning evidence: successful learner-run setup. Recall, product explanation and understanding of constitution versus specification remain unassessed.
 - Next exact step: learner predicts one behavior a temporal-integrity constitution should forbid and invokes `$speckit-constitution` with the guide's bounded learning and integrity principles. Draft only the constitution and required template alignment; stop for review before specification.
 - Interview/teaching note: distinguish installing a workflow from defining project policy; no recommender result exists yet.
+
+### Constitution adoption and first specification
+
+- Learner approved the constitution draft and requested continuation. Last reviewed content:
+  constitution draft at `9fb90a3`; no claim of review of every file in that commit.
+- Ratification recorded in `880b8e2`, constitution v1.0.0 dated 2026-11-14.
+- Agent used the installed specify workflow to draft `specs/001-establish-popularity/spec.md`,
+  its requirements quality checklist, and ignored per-checkout feature state.
+- Completed authoring scope: first feature specification and editorial review only. Learner
+  approval of this new specification remains pending. No plan, tasks or application code created.
+- Commands run by learner in this checkpoint: none reported; approval/continuation in agent chat.
+- Understanding: citation/complexity recall and temporal-leak prediction remain unanswered.
+  Approval is document acceptance, not evidence of mastery. No interview achievement added.
+- Next exact step: learner reviews the first feature and predicts eligibility for exact-cutoff,
+  future-first-observation and pre-cutoff-low-rating cases; then run `$speckit-clarify` to review
+  consequential ambiguities before planning. No automatic transition to implementation.
