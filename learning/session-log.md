@@ -58,3 +58,30 @@
 - Next exact step: learner reviews the first feature and predicts eligibility for exact-cutoff,
   future-first-observation and pre-cutoff-low-rating cases; then run `$speckit-clarify` to review
   consequential ambiguities before planning. No automatic transition to implementation.
+
+### Specification approval and clarification review
+
+- Learner approved the specification at `546efb1` and requested the next step. This is document
+  approval, not evidence of metric or eligibility understanding.
+- Agent applied `speckit-clarify`; its prerequisites resolved the active feature to
+  `specs/001-establish-popularity`. The helper's BRANCH field is derived feature context here,
+  not proof of a Git checkout change.
+- No critical product ambiguities required a question: inclusive cutoffs, seen meaning,
+  first-observed catalogue, unknown-user behavior, tie rules, as_of rejection, namespace separation
+  and metric denominators are already explicit in the approved specification.
+- Zero questions asked/answered. Scope status and assumptions wording updated; no new behavioral
+  decisions invented. Requirements checklist re-evaluated: 16/16 → 16/16, no marker changes.
+  Its original review notes describe the earlier specification checkpoint; this entry records
+  subsequent approval and clarification completion.
+- Planning work remains: exact final-label access enforcement, acquisition failure handling,
+  inspection interface, artifact schemas and measured-resource strategy. These are implementation
+  design decisions, not grounds to repeat already answered product questions. Actual dataset
+  cutoffs still require the learner-run structural audit and explicit protocol review.
+- Coverage: scope, domain, interaction outcomes, edge cases, constraints, terminology and completion
+  criteria clear; protection/integration/resource implementation details deferred to planning.
+- Learner commands this checkpoint: approval/continuation in agent chat only. Eligibility prediction
+  and earlier recall remain unassessed. No application, tests, data or evaluation executed.
+- Next exact step: `$speckit-plan` for this one feature, producing design artifacts only. Inspect
+  its constitution gates and final-data boundary before checklist/tasks/analysis or any coding.
+- Teaching/interview note: approved requirements resolve what must happen; planning must still
+  explain how the boundary is enforced. No new demonstrated learner skill is claimed.

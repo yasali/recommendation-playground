@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-14
 
-**Status**: Draft — pending learner review and clarification
+**Status**: Learner-approved scope — clarification review complete; ready for planning
 
 **Input**: Establish a local historical movie recommendation service with a reproducible
 chronological protocol, shared eligibility, positive-count popularity, deterministic explanations,
@@ -204,7 +204,7 @@ Recall/nDCG independently, and inspect populations and exclusions without fittin
 ## Assumptions
 
 - The guide's >=4.0 relevance, inclusive fitting cutoff and first-observed catalogue policy are
-  adopted as draft defaults for review. Actual origins depend on the dataset audit; no dates or
+  accepted through specification approval. Actual origins depend on the dataset audit; no dates or
   measured quality thresholds are invented here.
 - Titles and genres are retrospective metadata, not a reconstructed historical availability log.
   Tags, streaming rights, posters and plots are excluded.
