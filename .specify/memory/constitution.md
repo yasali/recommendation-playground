@@ -167,8 +167,8 @@ checks. A commit does not imply learner review, acceptance, push or release auth
 
 ## Governance
 
-This is proposed version 1.0.0, the first project-specific constitution. The learner approved
-its drafting scope; ratification of this text remains pending review. Explicit user instructions
+This is version 1.0.0, the first project-specific constitution, approved by the learner on
+2026-11-14. Explicit user instructions
 govern work scope. Once adopted, this constitution governs generated specifications, plans and
 tasks; generic templates and automated workflows MUST NOT relax it.
 
@@ -180,4 +180,4 @@ before affected evaluation, never be adjusted quietly to improve scores. Review 
 planning, analysis, each bounded task and milestone convergence. Review of documents MUST remain
 separate from software verification and learning assessment.
 
-**Version**: 1.0.0 (proposed) | **Ratified**: TODO(RATIFICATION_DATE): pending learner review | **Last Amended**: 2026-11-14
+**Version**: 1.0.0 | **Ratified**: 2026-11-14 | **Last Amended**: 2026-11-14
