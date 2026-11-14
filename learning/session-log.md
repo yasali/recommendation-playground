@@ -85,3 +85,24 @@
   its constitution gates and final-data boundary before checklist/tasks/analysis or any coding.
 - Teaching/interview note: approved requirements resolve what must happen; planning must still
   explain how the boundary is enforced. No new demonstrated learner skill is claimed.
+
+### First feature planning checkpoint
+
+- Learner invoked `$speckit-plan`; last approved feature content is the specification at `546efb1`,
+  with approval/clarification recorded at `9498194`. No later design review is presumed.
+- Agent ran the skill's template setup and read-only design research, including two research
+  agents explicitly required by that skill. No runtime multi-agent feature is proposed.
+- Authored plan, research decisions, data model, interface/artifact contracts and staged validation
+  guide. Actual Git branch remains main; helper BRANCH output denotes the feature context.
+- Findings: full source archive also contains final labels; external custody plus explicit context
+  restrictions/application checks is honest solo-workflow protection, not OS isolation. Prior
+  Research relevance semantics cannot be copied into binary recommendation evaluation.
+- Constitution design gates checked before and after design. No application tests, installation,
+  acquisition, fitting or evaluation ran. Learner command this checkpoint was the planning skill
+  invocation in chat. All application quickstart commands are proposed, not currently executable.
+- Learning gaps: earlier recall/eligibility/leakage predictions remain unanswered. No mastery or
+  measured product outcome recorded. Interview note candidate: explain custody versus fitting
+  separation after learner interpretation; not yet a demonstrated interview achievement.
+- Next exact step: learner reviews plan and predicts what happens if a development-label manifest
+  is passed to the fitting command; then invoke `$speckit-checklist` for this feature. Do not generate
+  tasks or implement the package before the remaining design review steps and bounded agreement.
