@@ -19,3 +19,9 @@ The pasted initialization help confirms support for `--here --integration codex 
 Subsequent terminal output confirms Git 2.54.0 (Apple Git-157), default Python 3.14.7, uv 0.12.5 and Specify CLI 1.1.3. Spec Kit also runs under Python 3.14.7. Retain the existing Spec Kit version. Its runtime does not select the application's interpreter; the proposed separate Python 3.12 environment is still pending.
 
 Next learner command: `specify init --here --integration codex --integration-options="--skills" --script sh`. This initializes the project integration only. Await actual output before claiming success or invoking constitution.
+
+## Initialization verified
+
+Learner supplied successful initialization output and accepted the nonempty-directory confirmation for this repository. Inspection confirms Spec Kit 1.1.3, Codex skills mode, shell helpers, ten installed skills, and bundled workflow. All 22 files listed across the Codex/shared infrastructure manifests match their recorded SHA-256 hashes. Previously tracked files were unchanged by initialization.
+
+The constitution is still a placeholder template; no feature or application exists. `.specify/.gitignore` excludes per-checkout `feature.json`. Track the generated reusable skills and infrastructure. The inspected `.agents` inventory contains only the ten skill files.

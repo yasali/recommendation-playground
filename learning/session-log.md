@@ -32,3 +32,13 @@
 - Agent will create small, coherent checkpoint commits, separating documentation/specification and implementation where useful. Commit records will distinguish learner-run verification from pending checks; commits do not establish learner mastery.
 - Initial checkpoint includes the supplied guide, handover, setup evidence and this log. Documentation only; no tests required. No push requested.
 - Last learner-reviewed commit remains unestablished. Next learning step remains the learner-run Spec Kit initialization and inspection of its actual output.
+
+### Spec Kit initialization checkpoint
+
+- Learner executed the supplied initialization command and accepted its current-directory merge prompt. Output reported project ready with Codex skills and shell scripts.
+- Agent inspection: ten skills installed; version 1.1.3; all 22 manifest-listed files match hashes; existing tracked content unchanged. These are setup integrity checks, not application tests.
+- Prior checkpoint commit: `afc1794`. Last learner-reviewed commit still not established.
+- Completed task: install and inspect project-local Spec Kit integration. Constitution remains a placeholder, with no active feature or application implementation.
+- Learning evidence: successful learner-run setup. Recall, product explanation and understanding of constitution versus specification remain unassessed.
+- Next exact step: learner predicts one behavior a temporal-integrity constitution should forbid and invokes `$speckit-constitution` with the guide's bounded learning and integrity principles. Draft only the constitution and required template alignment; stop for review before specification.
+- Interview/teaching note: distinguish installing a workflow from defining project policy; no recommender result exists yet.
