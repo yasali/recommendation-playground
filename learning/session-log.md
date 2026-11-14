@@ -1,0 +1,34 @@
+# Recommendation Playground — session log
+
+## 14 November 2026 — initial inspection checkpoint
+
+- Observed HEAD: `005dc8b` (`Initial commit`). Last learner-reviewed commit: not yet established.
+- Completed: full guide read; sibling source/configuration inventory; initial handover and provisional setup notes.
+- Agent actions: read-only filesystem/source/Git inspection and these documentation edits. No application implementation, installation, training, evaluation or tests run.
+- Learner commands run this session: none reported.
+- Findings: all three earlier repositories located; reusable contracts/API/UI, persistence and evaluation patterns exist; siblings record Spec Kit 1.1.3 with Codex skills. Current project lacks integration and app code.
+- Predictions/recall: awaiting answers about trustworthy citations and whether more agents imply better results.
+- Understanding: not assessed. Gaps to assess include transfer of evidence grounding to ranking explanations, complexity versus measured benefit, and offline ranking versus satisfaction.
+- Interview/teaching notes: source-backed reuse inventory is available; no learner explanation or recommender result yet supports an achievement story.
+- Next exact step: learner answers recall questions and runs `git --version`, `python3 --version`, `uv --version`, `specify version`, and `specify init --help`; inspect actual output together before choosing initialization. Agree the setup scope and product objective before implementation.
+
+### Tool-help checkpoint
+
+- Learner supplied `specify init --help` output. It explicitly supports `--here`, `--integration codex`, `--integration-options="--skills"`, and `--script sh`.
+- Help defines `--force` as merge/overwrite with confirmation skipped; it is unnecessary for the proposed interactive setup.
+- No version output, recall answers or product explanation supplied yet. No initialization result reported.
+- Next exact step: obtain installed version output and recall responses before issuing the initialization command for execution.
+
+### Tool-version checkpoint
+
+- Learner ran and supplied output for `git --version`, `python3 --version`, `uv --version`, and `specify version`: Git 2.54.0, Python 3.14.7, uv 0.12.5, Specify 1.1.3.
+- Finding: installed Spec Kit matches sibling manifests; no upgrade needed. Default/Spec Kit Python is distinct from the proposed application Python 3.12 environment.
+- Recall answers and product explanation remain pending; command execution is not proof of conceptual understanding.
+- Next exact step: learner initializes the Codex skills integration using the verified help syntax and supplies actual output. Then inspect generated integration before constitution. No application implementation has begun.
+
+### Commit practice agreed
+
+- Learner requested ongoing commits with clear messages as the project evolves.
+- Agent will create small, coherent checkpoint commits, separating documentation/specification and implementation where useful. Commit records will distinguish learner-run verification from pending checks; commits do not establish learner mastery.
+- Initial checkpoint includes the supplied guide, handover, setup evidence and this log. Documentation only; no tests required. No push requested.
+- Last learner-reviewed commit remains unestablished. Next learning step remains the learner-run Spec Kit initialization and inspection of its actual output.
