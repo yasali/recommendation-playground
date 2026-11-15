@@ -27,7 +27,13 @@ Default k is 10; inspect namespace also accepts synthetic_fixture for fixture bu
 use JSON; YAML is unnecessary for this feature. All paths shown at runtime identify actual
 artifacts, not hardcoded invented hashes. Downloads: HTTPS official source, bounded time/bytes,
 reject HTTP failures and archive traversal/symlinks; atomically publish only after validation.
-Concrete bounds are configurable defaults chosen and tested in the acquisition task.
+Acquisition defaults: 10-second connection timeout, 30-second read inactivity timeout,
+120-second total deadline, 50 MiB compressed archive cap, 250 MiB expanded-total cap,
+100 MiB per-member cap and at most 20 members. One attempt, no automatic retry; a learner
+retry starts from a fresh temporary download and rechecks the pinned identity. Redirects may
+remain HTTPS on files.grouplens.org only (maximum three); reject other destinations. These
+are initial engineering limits, not observed dataset sizes. A source exceeding a limit fails
+with a safe diagnostic; changing the limit requires a recorded review, not silent relaxation.
 
 ## HTTP
 

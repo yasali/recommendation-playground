@@ -4,7 +4,7 @@
 
 **Input**: `specs/001-establish-popularity/spec.md`
 
-Status: design for learner review. Phase 0 research and Phase 1 design complete; no implementation
+Status: requirements/design approved by the delegated agent reviewer on 2026-11-15. Phase 0 research and Phase 1 design complete; no implementation
 or task-list execution authorized. The helper reported `001-establish-popularity` as feature
 context; actual Git branch is `main`. `.specify/feature.json` selects the active feature.
 

@@ -54,3 +54,29 @@ must find none in final-derived records/output; legitimate fit IDs may also exis
 Check role substitution, changed bytes with old hash, path escape, excessive timestamps and
 logging of detailed final errors. Assert no fitting/serving import of label access. These checks
 prove the declared application paths, not host-level denial of a general-purpose agent.
+
+## Empty populations and referential integrity
+
+Source validation in custody checks every rating against the complete source movie table.
+Development labels may legitimately reference movies outside C_T_dev; their absence from the
+fit metadata is not corruption. They count as unavailable targets and MUST NOT expand C_T_dev.
+No metadata for final-only items is required by the development evaluator. A development-label
+reference absent from the audited full source is a preparation failure, not an unavailable target.
+
+For an empty fit partition, manifest min/max timestamps and snapshot max_fit_timestamp are null;
+row_count=0, catalogue/mapping/profile/count content is empty. Nonempty fit requires actual integer
+bounds and max<=origin. No sentinel timestamp is invented. For an empty declared coverage population,
+coverage is null with `empty_population`; for a nonempty population and empty catalogue it is null
+with `empty_catalogue`. For nonempty population/catalogue with zero recommendations it is 0.
+
+## Interrupted publication and retry
+
+Acquisition, split/export, model and report output use a fresh temporary directory beside the
+intended final directory on the same filesystem. Validate all required files, write a completion
+manifest last, then rename into a previously absent destination. Readers accept only complete
+manifests with verified members; they never discover temporary directories. Existing destination
+means conflict, never overwrite. Failed/interrupted attempts leave no trusted published output.
+Retry uses a new attempt directory; abandoned temporaries are ignored and reported for explicit
+learner cleanup, not reused. Preserve prior valid source/split/model/run directories unchanged.
+A failed evaluation may publish a clearly labelled failed report, never a completed metric bundle.
+Cleanup must be confined to that attempt's recorded temporary path and must not follow symlinks.

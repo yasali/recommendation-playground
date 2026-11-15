@@ -28,10 +28,11 @@ No successful installation is inferred until the learner provides output.
 
 Before execution, learner predicts exact eligible IDs for boundary, low-rating and unknown-user
 cases and writes the expected order in the learning record. Agent authors tests from independent
-expectations, including zero counts and tied IDs. Planned terminal checks after those paths exist:
+expectations. This stage covers eligibility only; no popularity implementation is authorized
+before the actual protocol is approved in stage 3. Planned terminal check after its path exists:
 
 ```bash
-uv run --locked pytest tests/unit/test_eligibility.py tests/unit/test_popularity.py -q
+uv run --locked pytest tests/unit/test_eligibility.py -q
 ```
 
 Expected: exact fixture membership/order, not merely successful exit. A failed expectation invites
@@ -50,6 +51,10 @@ cutoffs, preserve tied timestamps, approve the protocol, then run split create/v
 integrity, collapsed origins, unexpected sizes or unusable slices stop before fitting.
 
 ## 4. Baseline fit and inspection
+
+After stage 3 protocol approval, implement and inspect the synthetic popularity expectations
+(including zero counts and ties) before real-data fitting. The learner runs the targeted
+`tests/unit/test_popularity.py` checks only after that task exists.
 
 After completed command help and reviewed concrete manifests/configs, learner runs fit for
 popularity on the development-fit export. It prints a new model manifest path. Inspect five saved

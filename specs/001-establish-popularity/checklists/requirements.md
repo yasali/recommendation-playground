@@ -31,8 +31,8 @@
 
 ## Notes
 
-Agent editorial review only. Learner specification approval and the separate clarification step
-remain pending. Concrete cutoffs require the real structural audit. Planning must define and
+Built-in editorial review completed; learner specification approval and clarification were
+subsequently recorded. Delegated design review completed on 2026-11-15. Concrete cutoffs require the real structural audit. Planning must define and
 verify final-label access enforcement before full-data fitting. No application, acquisition or
 metrics have been executed. This built-in requirements review does not replace the later
 `$speckit-checklist` review after planning.
