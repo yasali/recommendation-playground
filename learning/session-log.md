@@ -106,3 +106,26 @@
 - Next exact step: learner reviews plan and predicts what happens if a development-label manifest
   is passed to the fitting command; then invoke `$speckit-checklist` for this feature. Do not generate
   tasks or implement the package before the remaining design review steps and bounded agreement.
+
+## 15 November 2026 — requirements checklist checkpoint
+
+- Learner requested continuation after the planning handoff. This authorizes the next checklist
+  step, not application implementation or inferred mastery. Last explicitly approved specification
+  content remains `546efb1`; latest design checkpoint is `77b6904`, without a separate recorded
+  statement that every design choice was reviewed.
+- Agent used `speckit-checklist` and the installed template to create a 30-item custom temporal
+  integrity/acceptance checklist. Scope and audience followed the existing learning contract;
+  no redundant clarification questions were necessary.
+- Checklist items are questions about the written requirements, not software verification.
+  All 30 remain unchecked and reviewer-owned; no new review pass is claimed.
+- Agent editorial checks: sequential unique IDs, unchecked markers, traceability and formatting.
+  Learner commands in this checkpoint: none reported. No code, setup, data or tests executed.
+- Findings for review attention: custody guarantees versus host permissions, fixture/protocol
+  ordering, source versus candidate referential integrity, interrupted publication and bounded
+  acquisition policies. These are review prompts, not adjudicated defects.
+- Learning evidence remains pending for eligibility and label-manifest predictions. Teaching note:
+  a requirements checklist asks whether the rules are clear; later tests ask whether code obeys
+  them. Learner explanation of this distinction is not yet recorded.
+- Next exact step: learner reviews the custom checklist or explicitly delegates an evidence-backed
+  checklist review to the agent; resolve actual gaps before `$speckit-tasks` and analysis. No
+  blanket task-list implementation authorization follows checklist approval.
