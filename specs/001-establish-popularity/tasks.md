@@ -52,7 +52,7 @@ Each task adds only dependencies it needs and delegates lock/environment changes
     conflicting roles/bounds rejected. No ranking logic or real data.
   - Learning pause: interpret a valid-shaped but time-incompatible record rejection.
 
-- [ ] T004 Document custody and author the synthetic fixture in `docs/data-custody.md`, `docs/data-dictionary.md`, `tests/fixtures/tiny/movies.csv`, `tests/fixtures/tiny/ratings.csv`, `tests/fixtures/tiny/cases.json` and `learning/fixture-predictions.md`.
+- [x] T004 Document custody and author the synthetic fixture in `docs/data-custody.md`, `docs/data-dictionary.md`, `tests/fixtures/tiny/movies.csv`, `tests/fixtures/tiny/ratings.csv`, `tests/fixtures/tiny/cases.json` and `learning/fixture-predictions.md`.
   - Requirements: FR-003, FR-015, FR-017; SC-001, SC-007. Depends: T003.
   - Inputs: guide cases and custody research. Outputs: about six users/eight movies/20–30 ratings,
     cutoffs, low/future/exact-boundary, metadata-only, unknown user, ties/empty cases. Extra small

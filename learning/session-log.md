@@ -347,3 +347,17 @@
   why a raw archive in the ordinary workspace exposes final rows despite a separated final file.
 - Teaching/interview note: probe the inclusive cutoff and low-rating seen rule from the
   learner's own words before crediting conceptual understanding.
+
+### T004 artifact completion — 16 November 2026
+
+- Reviewed the authored CSV/JSON case files against the learner's reported rows. The
+  hand-calculated reference includes fit catalogue 10–60; positives 3, 3, 2, 1, 0, 0;
+  exact-cutoff low rating for user 1; later first-observed movie 70; metadata-only 80;
+  and empty candidates for user 5. The fixture remains synthetic and separate from real data.
+- T004 documentation/fixture deliverables are complete and checked in the task list.
+  Learner row-count inspection supports file shape, while JSON parsing was not separately
+  reported and no parser/ranker implementation was tested. Learner eligibility and custody
+  explanations are unassessed after a second “continue” response.
+- Last reviewed commit: 1d89c36; inspection evidence commit: 70a7a69. Next exact software
+  task: T005 audited parsing on synthetic CSVs only. Before its learner-run check, ask for a
+  concrete prediction about low ratings and exact-cutoff treatment.
