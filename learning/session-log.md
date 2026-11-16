@@ -157,3 +157,20 @@
 - Learning gaps: earlier predictions/recall still unanswered; reviewer delegation does not close
   them. Interview/teaching evidence: concrete review corrections can support a future explanation
   of why written acceptance rules need scrutiny, but learner explanation is still unassessed.
+
+## 16 November 2026 — T001 authored, learner verification pending
+
+- Learner requested continuation after the concrete T001 scope was proposed. Agent implemented
+  only packaged Python 3.12 foundation, CLI help, ignore rules, documentation and four behavioral
+  tests covering fresh-process imports/help and rejection of the unimplemented doctor command.
+- Last delegated design review: `6a82cf8`; task decomposition checkpoint: `ae5c413`. No claim of
+  learner review of a later code commit. T001 remains unchecked pending learner setup/checks.
+- Dependency resolution/install and all software tests/lint/type checks are reserved for learner
+  execution. No uv.lock or runtime compatibility result has been invented. Build backend is an
+  explicit range pending actual verification and a follow-up pin; package/dev lock comes from uv.
+- Agent performed source/editorial inspection only. No data acquisition, ranking or doctor added.
+- Prediction about import/help side effects remains unanswered; understanding is unassessed.
+- Next exact step: learner runs `uv lock --python 3.12` then `uv sync --locked --python 3.12` and
+  shares actual output. After setup inspect Python/help and run the README's focused checks.
+- Teaching note: distinguish installer writes from application import/help side effects. This is
+  an exercise awaiting actual output/explanation, not an established interview achievement.

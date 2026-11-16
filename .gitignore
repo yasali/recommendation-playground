@@ -1,0 +1,22 @@
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+.DS_Store
+.env
+.env.*
+!.env.example
+# Generated/local data; source notices and small synthetic fixtures live elsewhere.
+/data/
+/artifacts/
+/experiments/
+/custody/
+/local/
+/custody-settings.json
