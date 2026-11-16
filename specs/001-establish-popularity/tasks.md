@@ -21,7 +21,7 @@ Each task adds only dependencies it needs and delegates lock/environment changes
 
 ## Phase 1: Setup
 
-- [ ] T001 Author the minimal package and CLI-help foundation in `pyproject.toml`, `.python-version`, `.gitignore`, `src/recommendation_playground/__init__.py`, `src/recommendation_playground/cli.py`, `tests/unit/test_foundation.py` and `README.md`.
+- [x] T001 Author the minimal package and CLI-help foundation in `pyproject.toml`, `.python-version`, `.gitignore`, `src/recommendation_playground/__init__.py`, `src/recommendation_playground/cli.py`, `tests/unit/test_foundation.py` and `README.md`.
   - Requirements: FR-018; SC-007. Depends: reviewed design/checklist/analysis and agreement on T001.
   - Inputs: package/runtime decisions. Outputs: Python `>=3.12,<3.13`, packaged src entry point
     `recommendation-playground`, Typer help only, pytest/Ruff/strict mypy settings. Include safe

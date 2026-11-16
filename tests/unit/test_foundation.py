@@ -66,7 +66,7 @@ def test_help_is_available_without_data(arguments: list[str], tmp_path: Path) ->
     result = run_guarded(code, tmp_path)
     assert result.returncode == 0, result.stderr
     assert "Usage:" in result.stdout
-    assert "Foundation only" in result.stdout
+    assert "Diagnostics only" in result.stdout
     assert "--help" in result.stdout
     assert list(tmp_path.iterdir()) == []
 
@@ -74,7 +74,7 @@ def test_help_is_available_without_data(arguments: list[str], tmp_path: Path) ->
 def test_unimplemented_command_is_rejected(tmp_path: Path) -> None:
     result = run_guarded(
         "from recommendation_playground.cli import main\n"
-        "sys.argv = ['recommendation-playground', 'doctor']\nmain()",
+        "sys.argv = ['recommendation-playground', 'fit']\nmain()",
         tmp_path,
     )
     assert result.returncode == 2

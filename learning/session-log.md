@@ -225,3 +225,20 @@
   T001 remains open only for that packaging confirmation; learning understanding remains unassessed.
   No tests need repetition for the already-verified formatter delimiter change.
 - Next bounded implementation after confirmation: T002 read-only doctor; no acquisition or fitting.
+
+### T001 verified; T002 authored — 16 November 2026
+
+- Learner supplied successful locked sync after backend pin: local package rebuilt/reinstalled;
+  24 packages resolved. T001 software/setup checklist is complete using prior four passing tests,
+  lint/type success and 35-file formatting success. T001 marked complete; learner understanding
+  remains separately unassessed. Last verified package configuration checkpoint: 85f0e34.
+- Continued only to previously announced T002: doctor reads interpreter/distribution metadata,
+  reports data/model not configured and artifact validation not implemented. No model path
+  option until T014; no fake validation, data discovery, acquisition or fitting.
+- Added three doctor tests; existing foundation test now rejects unimplemented fit instead of
+  newly implemented doctor, and help expectation reflects diagnostics-only scope. Seven total
+  focused cases authored; no agent-run software checks or inferred pass.
+- Next exact step: learner runs doctor --help and doctor --json, inspects observed versions versus
+  not-configured/not-implemented fields, then executes seven focused tests and code-quality checks.
+- Teaching note: a successful diagnostic command is not proof of recommendation readiness. Learner
+  explanation is pending; no independent skill claim. T002 remains unchecked until verification.

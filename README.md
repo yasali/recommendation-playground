@@ -5,8 +5,9 @@ and honest offline comparisons. Follow the [implementation and learning guide](R
 
 ## Current scope
 
-T001 authors a Python 3.12 package and help-only CLI. Installation and software checks await
-learner execution. `doctor`, data acquisition, fitting, evaluation, API and UI are **not implemented**.
+T001 package/help foundation is verified by learner-run checks. T002 adds a read-only `doctor`
+command, awaiting learner verification; see [the runbook](docs/runbook.md). Data acquisition,
+fitting, evaluation, API and UI are **not implemented**.
 The [task list](specs/001-establish-popularity/tasks.md) describes future work, not available commands.
 
 ## Learner setup — terminal
@@ -35,8 +36,8 @@ uv run --locked ruff format --check .
 uv run --locked mypy src/recommendation_playground
 ```
 
-Expected: Python 3.12.x, help identifying the foundation-only scope, four passing tests, clean
-lint/format/type checks. Both no arguments and `--help` show help. Unknown commands fail with exit
+Expected: Python 3.12.x, help identifying the diagnostics-only scope, four passing foundation tests, clean
+lint/format/type checks. Both no arguments and `--help` show help. Unknown commands such as `fit` fail with exit
 code 2. Imports/help must not create application storage, access the network, fit or provision data.
 The tests deny those operations in fresh child processes; they do not prove all possible future
 code paths. The Python interpreter may normally create bytecode caches; the guard disables those

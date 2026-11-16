@@ -1,0 +1,34 @@
+# Runbook — current implemented commands
+
+## Read-only environment diagnostics (T002)
+
+Terminal, from the installed project:
+
+```bash
+uv run --locked recommendation-playground doctor --help
+uv run --locked recommendation-playground doctor
+uv run --locked recommendation-playground doctor --json
+```
+
+Doctor reads Python and installed distribution metadata only. It never searches for datasets,
+opens a database, creates folders, downloads, trains or serves. Exit 0 means diagnostics could
+be produced, **not** that recommendations are available. Current data/model state is
+`not_configured`; artifact validation is `not_implemented`; readiness is false. These are capability
+statements, not a claim that there are no files anywhere on the machine.
+
+JSON schema version 1 reports Python support and observed application/Typer versions. A missing
+required distribution or unsupported Python yields exit 4 with a safe `environment_unavailable`
+error; with `--json`, the error object goes to stderr and stdout is empty. Malformed CLI arguments
+use Typer's usage error (exit 2). No model-manifest option exists until bundle validation in T014.
+
+T002 verification (learner-run):
+
+```bash
+uv run --locked pytest tests/unit/test_foundation.py tests/unit/test_doctor.py -q
+uv run --locked ruff check .
+uv run --locked ruff format --check .
+uv run --locked mypy src/recommendation_playground
+```
+
+Expected seven tests, including guarded fresh-process doctor calls and missing-metadata behavior.
+Share actual failures before proceeding. Data/ranking commands remain unavailable.
