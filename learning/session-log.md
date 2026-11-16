@@ -254,3 +254,19 @@
   inferred from diagnostic success.
 - Next exact step: learner runs focused foundation/doctor tests and Ruff lint/format plus mypy;
   inspect actual results before closing T002 or starting T003.
+
+### T002 verified — 16 November 2026
+
+- Learner supplied focused foundation/doctor result: 7 passed in 1.38s. Ruff lint passed,
+  38 files already formatted, and mypy found no issues in 3 source files.
+- Marked T002 software verification complete. Evidence exercises implementation checkpoint
+  93f6b51; latest prior evidence commit a76fa77. Source review by the learner is not presumed.
+- Completed capability: read-only runtime/package diagnostics with explicit unavailable data/model
+  validation and false recommendation readiness. No dataset or ranker exists.
+- Understanding: learner executed commands and supplied actual output; independent explanation
+  of readiness versus diagnostics and previous recall questions remains unassessed.
+- Next exact step: introduce T003 immutable source/manifest contracts and request a prediction
+  for a fit manifest with max timestamp after origin. Implement only T003 after that checkpoint;
+  no real source data, fitting or evaluation execution is part of T003.
+- Interview/teaching evidence: seven guarded/contract checks plus observed doctor output support
+  a software reliability example; an independent learner explanation is still needed.

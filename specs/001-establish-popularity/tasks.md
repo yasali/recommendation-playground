@@ -32,7 +32,7 @@ Each task adds only dependencies it needs and delegates lock/environment changes
   - Learning pause: distinguish available CLI help from nonexistent data/model commands; no quiz
     for directory creation. Stop after this foundation, even if installation succeeds.
 
-- [ ] T002 Add read-only diagnostics in `src/recommendation_playground/doctor.py`, `src/recommendation_playground/cli.py`, `tests/unit/test_doctor.py` and `docs/runbook.md`.
+- [x] T002 Add read-only diagnostics in `src/recommendation_playground/doctor.py`, `src/recommendation_playground/cli.py`, `tests/unit/test_doctor.py` and `docs/runbook.md`.
   - Requirements: FR-018; SC-007. Depends: T001.
   - Inputs: package identity only. Outputs: doctor reports runtime and absent data/model honestly;
     optional artifact validation delegates to T014 when available, not a fake success now.
