@@ -174,3 +174,19 @@
   shares actual output. After setup inspect Python/help and run the README's focused checks.
 - Teaching note: distinguish installer writes from application import/help side effects. This is
   an exercise awaiting actual output/explanation, not an established interview achievement.
+
+### T001 environment installed — 16 November 2026
+
+- Learner supplied successful resolution/build/install output headed by
+  `uv sync --locked --python 3.12`: CPython 3.12.14, 24 resolved packages and 23 installed packages.
+  The transcript also contains an earlier resolution step; its command was not explicitly pasted.
+- Agent inspected the generated uv.lock and .venv configuration without running application code
+  or tests. Lock targets Python 3.12 and editable local package; virtual environment excludes
+  system site packages. uv.lock is now retained as the resolved dependency checkpoint.
+- Reported versions: Typer 0.29.1, pytest 9.2.0, Ruff 0.17.5, mypy 2.4.1; local package 0.1.0.
+  Successful build is installation evidence, not proof of help behavior or side-effect checks.
+- Last authored code checkpoint: c760240; learner review of its source is not presumed.
+- Next exact step: learner runs CLI --help and focused foundation tests, shares results and
+  explains what the help output says is currently available. Lint/format/type checks follow.
+- T001 remains unchecked; build-backend exact pin and full verification remain outstanding.
+  No understanding, test pass or recommendation capability inferred from installation success.

@@ -25,3 +25,10 @@ Next learner command: `specify init --here --integration codex --integration-opt
 Learner supplied successful initialization output and accepted the nonempty-directory confirmation for this repository. Inspection confirms Spec Kit 1.1.3, Codex skills mode, shell helpers, ten installed skills, and bundled workflow. All 22 files listed across the Codex/shared infrastructure manifests match their recorded SHA-256 hashes. Previously tracked files were unchanged by initialization.
 
 The constitution is still a placeholder template; no feature or application exists. `.specify/.gitignore` excludes per-checkout `feature.json`. Track the generated reusable skills and infrastructure. The inspected `.agents` inventory contains only the ten skill files.
+
+## Application environment — 16 November 2026
+
+Learner output confirms CPython 3.12.14 and successful editable installation of the foundation.
+The generated uv.lock records the independent project resolution: Typer 0.29.1, pytest 9.2.0,
+Ruff 0.17.5 and mypy 2.4.1. No sibling environment was reused. Application help, tests and static
+checks remain learner verification steps; the isolated build backend's exact pin remains pending.
