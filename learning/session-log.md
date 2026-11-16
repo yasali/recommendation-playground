@@ -201,3 +201,15 @@
   from the successful test run. Last code exercised: c760240 with lock checkpoint e0f836f.
 - Next exact step: learner runs Ruff lint, Ruff format check and strict mypy; inspect actual output
   before closing T001. Exact isolated build-backend pin remains a recorded follow-up.
+
+### T001 formatting correction — 16 November 2026
+
+- Learner supplied Ruff lint success, mypy success for two source files, and a Ruff formatting
+  failure requesting triple-double-quote delimiters for GUARD in test_foundation.py.
+- Learner delegated diagnosis and approved continuation. Agent explained that this changes the
+  string delimiters only, preserving the guard contents and behavior; independent diagnosis
+  remains unassessed. Applied exactly that two-line correction.
+- Existing evidence: four behavioral tests passed; lint/type checks passed. Formatting recheck
+  is pending. No need to repeat behavior tests solely for unchanged string contents.
+- Next exact step: learner reruns `uv run --locked ruff format --check .` and supplies output.
+  T001 remains pending this check and the previously recorded build-backend pin follow-up.

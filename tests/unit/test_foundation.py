@@ -9,7 +9,7 @@ import pytest
 
 # This hook lives in the child so even first-import side effects are covered.
 # -B disables interpreter bytecode-cache writes; application writes remain forbidden.
-GUARD = r'''
+GUARD = r"""
 import os
 import sys
 
@@ -28,7 +28,7 @@ def deny_side_effects(event, args):
         raise RuntimeError("Unexpected side effect: " + event)
 
 sys.addaudithook(deny_side_effects)
-'''
+"""
 
 
 def run_guarded(code: str, directory: Path) -> subprocess.CompletedProcess[str]:
