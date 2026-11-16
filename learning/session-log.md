@@ -299,3 +299,18 @@
   successful synchronization is not validation of temporal rules.
 - Next exact step: learner runs all three current unit test files plus Ruff lint/format and
   strict mypy, then shares actual output. T003 remains unchecked until reviewed verification.
+
+### T003 verified — 16 November 2026
+
+- Learner supplied results for record/foundation/doctor tests: 36 passed in 0.81s. Ruff lint
+  passed, 40 files already formatted, and mypy found no issues in four source files.
+- Marked T003 software verification complete. Code exercised: a811503; synchronized dependency
+  checkpoint: 25be09f. These results validate the declared boundary cases, not real source files,
+  acquisition, actual hash verification, fitting or recommendations.
+- Learning evidence: guided execution with actual outputs. Independent explanation of the
+  temporal constraint, immutable declarations and provenance remains unassessed.
+- Next exact step: T004 synthetic fixture and custody/data dictionary documents. Before authoring
+  the full fixture, learner predicts the eligible set in a small timestamp example; no download
+  or ranker implementation is authorized by this checkpoint.
+- Teaching/interview note: 36 passing checks now support strict source/manifest declarations;
+  claim only tested declaration properties until later loaders inspect actual data.

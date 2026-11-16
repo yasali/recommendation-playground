@@ -42,7 +42,7 @@ Each task adds only dependencies it needs and delegates lock/environment changes
 
 ## Phase 2: Foundational boundaries
 
-- [ ] T003 Define source/manifest records and canonical identity in `src/recommendation_playground/contracts.py` and `tests/unit/test_records.py`.
+- [x] T003 Define source/manifest records and canonical identity in `src/recommendation_playground/contracts.py` and `tests/unit/test_records.py`.
   - Requirements: FR-002, FR-005, FR-011, FR-016; SC-002, SC-006. Depends: T001–T002.
   - Inputs: data model/artifact contracts. Outputs: source, split, export and snapshot records.
     Constraints: “Positive IDs; half-stars integer 1–10; nonnegative UTC seconds”; “Roles
