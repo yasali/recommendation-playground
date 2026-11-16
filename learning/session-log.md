@@ -289,3 +289,13 @@
   shares output, then runs record tests and prior checks per runbook.
 - Teaching/interview note: correct types do not guarantee a valid temporal relationship; valid
   declarations do not prove actual artifact integrity. Learner explanation remains pending.
+
+### T003 dependency synchronization — 16 November 2026
+
+- Learner supplied successful lock/sync output: 24 packages resolved; only the local application
+  rebuilt and reinstalled. Agent inspected uv.lock diff: Pydantic became a direct dependency;
+  no resolved package versions changed.
+- T003 code checkpoint a811503 is installed. Runtime contract/test results remain pending;
+  successful synchronization is not validation of temporal rules.
+- Next exact step: learner runs all three current unit test files plus Ruff lint/format and
+  strict mypy, then shares actual output. T003 remains unchecked until reviewed verification.
