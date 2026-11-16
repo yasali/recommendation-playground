@@ -378,3 +378,21 @@
 - Next exact step: learner runs `uv run --locked pytest tests/unit/test_audit.py -q`, Ruff
   check/format and strict mypy, then shares actual outputs. Inspect one normalized row and
   explain why an unobserved user/movie pair is not a dislike.
+
+### T005 synthetic audit verified — 16 November 2026
+
+- Last reviewed implementation commit: 7c16811. Learner supplied targeted test output:
+  29 passed in 0.21s. They also supplied Ruff format output, 46 files already formatted,
+  and mypy output, no issues in six source files. Ruff lint output was not supplied.
+- Marked T005 software task complete on the synthetic parser evidence. These checks do not
+  verify real acquisition, actual source bytes, access isolation or phase export. No real
+  dataset was opened by the coding agent.
+- The requested prediction about user 1's low rating at timestamp 100 was not supplied.
+  Learner has not yet explained normalized half-star units, seen status or why a missing
+  user/movie observation is not a dislike. Conceptual progress remains unassessed.
+- Next exact learning step: learner traces `1,30,2.0,100` into normalized units and states
+  its positive/seen status, then explains an unobserved pair. After that, T006 can begin
+  with synthetic HTTP/archive failures and no real acquisition.
+- Teaching/interview note: ask for the difference between a source audit over all rows
+  and a fit constrained to one historical origin; a passing parser test alone does not
+  prove the no-future fitting rule.

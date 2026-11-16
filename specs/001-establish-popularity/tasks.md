@@ -67,7 +67,7 @@ Goal: inspect input integrity and a frozen, safe development export without a ra
 Independent acceptance: synthetic exact-cutoff/role/export cases, then learner-approved actual
 source audit and protocol. No popularity implementation before T010 completes.
 
-- [ ] T005 [US1] Implement audited source parsing in `src/recommendation_playground/data/audit.py`, `tests/unit/test_audit.py` and `docs/data-dictionary.md`.
+- [x] T005 [US1] Implement audited source parsing in `src/recommendation_playground/data/audit.py`, `tests/unit/test_audit.py` and `docs/data-dictionary.md`.
   - Requirements: FR-002, FR-016; SC-006. Depends: T003–T004.
   - Inputs: synthetic CSVs. Outputs: exact-header parser; unique movie ID and user/movie key checks;
     source-reference check, UTC range, rating/activity histograms and sparsity. Missing genres
