@@ -242,3 +242,15 @@
   not-configured/not-implemented fields, then executes seven focused tests and code-quality checks.
 - Teaching note: a successful diagnostic command is not proof of recommendation readiness. Learner
   explanation is pending; no independent skill claim. T002 remains unchecked until verification.
+
+### T002 diagnostic output inspected — 16 November 2026
+
+- Learner supplied doctor help and JSON output from the installed CLI: schema_version=1,
+  status=diagnostics_available, Python 3.12.14 supported, application 0.1.0 and Typer 0.29.1
+  installed. Data/model are not_configured, artifact validation not_implemented, readiness false.
+- Observed output matches the bounded diagnostic contract at 93f6b51. This invocation alone
+  does not prove absence of side effects; guarded automated checks remain pending.
+- Learner explanation remains unassessed. No training, artifacts or recommendation readiness
+  inferred from diagnostic success.
+- Next exact step: learner runs focused foundation/doctor tests and Ruff lint/format plus mypy;
+  inspect actual results before closing T002 or starting T003.
