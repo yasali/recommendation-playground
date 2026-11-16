@@ -20,9 +20,9 @@ uv sync --locked --python 3.12
 
 The first command creates `uv.lock`; the second installs exactly that resolution into `.venv`.
 uv may provision Python 3.12 if it is missing. Preserve and review the generated lockfile; do not
-copy a sibling environment. The build-backend range is declared in pyproject.toml; uv.lock records
-project/development dependencies, not an exact pin of the isolated build backend. Record and pin
-an actually verified backend version during the learner setup follow-up.
+copy a sibling environment. The build backend is pinned to setuptools 84.2.1 in pyproject.toml,
+matching the installed wheel's generator metadata from the learner's successful build.
+uv.lock separately records project/development dependencies.
 
 Then inspect and check this bounded foundation:
 

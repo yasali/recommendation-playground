@@ -213,3 +213,15 @@
   is pending. No need to repeat behavior tests solely for unchanged string contents.
 - Next exact step: learner reruns `uv run --locked ruff format --check .` and supplies output.
   T001 remains pending this check and the previously recorded build-backend pin follow-up.
+
+### T001 formatting passed and backend pinned — 16 November 2026
+
+- Learner reports `35 files already formatted`. Together with earlier four passing tests, lint
+  and type checks, all requested foundation software checks now pass at code checkpoint 574a09d.
+- Read-only inspection of installed WHEEL metadata identifies setuptools 84.2.1 as the successful
+  build generator. Agent pinned that exact version in pyproject.toml and updated setup notes.
+  No dependency upgrade or application behavior change was introduced.
+- Next exact step: learner runs `uv sync --locked --python 3.12` to verify the explicit build pin.
+  T001 remains open only for that packaging confirmation; learning understanding remains unassessed.
+  No tests need repetition for the already-verified formatter delimiter change.
+- Next bounded implementation after confirmation: T002 read-only doctor; no acquisition or fitting.

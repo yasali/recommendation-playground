@@ -32,3 +32,11 @@ Learner output confirms CPython 3.12.14 and successful editable installation of 
 The generated uv.lock records the independent project resolution: Typer 0.29.1, pytest 9.2.0,
 Ruff 0.17.5 and mypy 2.4.1. No sibling environment was reused. Application help, tests and static
 checks remain learner verification steps; the isolated build backend's exact pin remains pending.
+
+### Foundation verification and build identity
+
+Learner reports four passing behavioral tests, successful Ruff lint, 35 files already formatted,
+and mypy success for two source files. Inspection of the installed package's WHEEL metadata shows
+`Generator: setuptools (84.2.1)`. Pinned that exact successful backend in pyproject.toml instead
+of retaining a range outside the application lock. Learner sync of this pin remains pending;
+application behavior is unchanged. Learning explanations remain separately unassessed.
