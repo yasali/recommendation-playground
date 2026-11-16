@@ -190,3 +190,14 @@
   explains what the help output says is currently available. Lint/format/type checks follow.
 - T001 remains unchecked; build-backend exact pin and full verification remain outstanding.
   No understanding, test pass or recommendation capability inferred from installation success.
+
+### T001 help and behavioral checks — 16 November 2026
+
+- Learner supplied CLI help displaying foundation-only scope and `--help`, followed by
+  `uv run --locked pytest tests/unit/test_foundation.py -q`: 4 passed in 1.25s.
+- Evidence covers fresh-process import/help under side-effect guards and rejection of doctor.
+  It does not establish ranking functionality, general security isolation or all future paths.
+- Learner explanation of available functionality remains pending; do not infer understanding
+  from the successful test run. Last code exercised: c760240 with lock checkpoint e0f836f.
+- Next exact step: learner runs Ruff lint, Ruff format check and strict mypy; inspect actual output
+  before closing T001. Exact isolated build-backend pin remains a recorded follow-up.
