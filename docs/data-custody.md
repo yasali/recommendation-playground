@@ -1,0 +1,62 @@
+# Data custody for the historical baseline
+
+Status: proposed workflow for the first real-data acquisition. No real dataset has been
+acquired or approved through this document. Review this policy and rehearse phase denial
+with synthetic data before any full-data fitting.
+
+## What belongs where
+
+| Location | May contain | Access in the ordinary development workflow |
+| --- | --- | --- |
+| This repository | Source code, specifications, source notices or links, small hand-authored synthetic fixtures, sanitized evidence | Coding agent and learner |
+| Ignored `data/development/` | Approved fit rows through `T_dev`, development labels in `(T_dev, T_final]`, phase metadata and safe manifests | Development tools, learner and coding agent after export review |
+| Learner-selected external evaluator directory | Original archive, extracted full ratings, full audit and row assignments, final rows after `T_final` | Learner-operated preparation/final-evaluation process only; do not open or paste into ordinary coding-agent context |
+| Ignored `artifacts/` and `experiments/` | Generated models and development results, with source/phase identities | Development workflow, after validation |
+
+The learner chooses an external evaluator path before acquisition and records it in
+local-only custody settings. A path outside this repository is a context and workflow
+boundary, not a security boundary against a process with the same filesystem identity.
+Ignored files or same-user permissions do not provide strong isolation. Stronger isolation
+would require a separately reviewed OS account or verified sandbox.
+
+## Source and preparation procedure
+
+1. Review the official small MovieLens source and the bundled README at acquisition time.
+   Keep the source URL, bundled notice, use conditions, acquisition timestamp and actual
+   byte hashes with the custody manifest. Do not assume a changing download has the same
+   bytes or conditions as an earlier run. Do not redistribute dataset rows by default.
+2. Run acquisition and full audit explicitly from the learner-operated preparation path.
+   Pin archive and member hashes, required headers, row counts, duplicate keys, references,
+   rating scale and timestamp validity. Reject a failed audit; do not silently deduplicate.
+3. Use only aggregate structural information to propose global `T_dev` and `T_final`.
+   The learner reviews the actual integer UTC cutoffs and inclusivity before freezing a
+   split. Tied timestamps remain in the same partition.
+4. Export an allowlisted development package with fitting rows at or before `T_dev` and
+   development labels after `T_dev` through `T_final`. Preserve hashes and phase roles.
+   Do not export original archive bytes, full row assignments, final labels or per-user
+   final targets. A safe structural report may contain aggregate counts and integrity
+   findings, but no final quality measurements.
+5. Normal fitting accepts only a validated `development_fit` export. Development evaluation
+   accepts only `development_labels` after recommendations are frozen. It never uses final
+   rows to tune a method. A separate frozen final procedure will be designed and reviewed
+   later; no final evaluator is authorized by this baseline task.
+
+The coding agent must not inspect the external evaluator directory, original archive,
+full ratings or final rows before the appropriate freeze. The learner should share safe
+structural reports and commands' diagnostics, not protected row contents. These rules
+also apply when diagnosing a failed preparation run.
+
+## Synthetic fixture boundary
+
+`tests/fixtures/tiny/` is invented, committed, and marked `synthetic_fixture`. Its tiny
+timestamps are illustrative epoch seconds. It is safe for tests and teaching, but its rows
+must never enter MovieLens training, development metrics, profile records or release claims.
+Changing a future row in a quarantined copy may change source provenance and labels; it
+must not change a fixed-origin fit, catalogue, profile or score.
+
+## Review gate
+
+Before real acquisition, the learner reviews this custody policy and the selected external
+path, then runs synthetic denial/output checks supplied by the later preparation task.
+Application phase checks demonstrate normal workflow restrictions; they do not prove that
+the host OS prevents access to protected data.

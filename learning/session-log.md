@@ -314,3 +314,20 @@
   or ranker implementation is authorized by this checkpoint.
 - Teaching/interview note: 36 passing checks now support strict source/manifest declarations;
   claim only tested declaration properties until later loaders inspect actual data.
+
+### T004 fixture authored; learner inspection pending — 16 November 2026
+
+- Last reviewed checkpoint: f0e2d44, which closed T003 after learner-reported 36 passing tests,
+  clean Ruff lint and formatting, and strict mypy success. No new learner command output yet.
+- The learner was asked to predict a three-movie eligibility example and replied “continue”
+  without a prediction. Proceeded with one authorized T004 task; no learning credit assigned.
+- Authored six-user/eight-movie/27-rating synthetic fixture, hand-calculated case answers,
+  data dictionary and proposed external custody workflow. The example includes exact cutoffs,
+  a future-only user and item, low-rated seen items, count ties, zero-count items, a metadata-only
+  item and an empty candidate set. No real data was acquired or opened.
+- Agent editorial check found no tracked diff whitespace issue, but untracked fixture files and
+  case arithmetic still require learner inspection. T004 remains unchecked pending review.
+- Next exact step: learner inspects fixture row counts/JSON validity and explains user 1's
+  eligible set and why the raw archive cannot sit beside an allegedly protected final file.
+- Teaching/interview note: the fixture's agent-authored answers are correctness references,
+  not evidence that the learner predicted or understood eligibility.
