@@ -331,3 +331,19 @@
   eligible set and why the raw archive cannot sit beside an allegedly protected final file.
 - Teaching/interview note: the fixture's agent-authored answers are correctness references,
   not evidence that the learner predicted or understood eligibility.
+
+### T004 row-count inspection — 16 November 2026
+
+- Last reviewed implementation commit: 1d89c36 (synthetic temporal fixture and custody guide).
+- Learner supplied terminal output showing `wc -l` reported 9 movie lines, 28 rating lines,
+  37 total, and `cat tests/fixtures/tiny/ratings.csv` showed the header plus 27 invented rows.
+  The pasted output includes fit-boundary rows at 100 and a later row at 101. No JSON-validator
+  result was explicitly shown; successful silence is not assumed as separately verified.
+- Findings: line counts match the authored design. Row contents remain synthetic; this is not
+  a real source audit, parser test or verified calculation of case expectations.
+- Learning evidence: learner executed and shared fixture inspection. A prediction, explanation
+  of eligible IDs, and explanation of raw-archive custody risk remain pending; T004 stays open.
+- Next exact step: learner states user 1's seen and eligible movie IDs at T=100 and explains
+  why a raw archive in the ordinary workspace exposes final rows despite a separated final file.
+- Teaching/interview note: probe the inclusive cutoff and low-rating seen rule from the
+  learner's own words before crediting conceptual understanding.
