@@ -361,3 +361,20 @@
 - Last reviewed commit: 1d89c36; inspection evidence commit: 70a7a69. Next exact software
   task: T005 audited parsing on synthetic CSVs only. Before its learner-run check, ask for a
   concrete prediction about low ratings and exact-cutoff treatment.
+
+### T005 parser authored; learner verification pending — 16 November 2026
+
+- Last reviewed commit: ddbf717, which closed T004 artifact work. T004 eligibility and
+  custody explanations remain unassessed because the learner replied “continue.”
+- Asked a T005 prediction about the 2.0-star row at timestamp 100. Response pending; do not
+  record a prediction or concept mastery from the implementation.
+- Authored a custody-side exact-header CSV parser, normalized source records, aggregate
+  activity/rating/sparsity summary, and safe error codes with separate detailed diagnostics.
+  Tests use invented CSVs only and cover the fixture aggregate plus malformed/duplicate/
+  missing-reference cases. Updated the data dictionary. No real data opened, download,
+  cutoff selection, phase export, ranker or evaluation performed.
+- Agent used Ruff format as a source edit and reviewed the diff; no test, lint or type-check
+  result is claimed. T005 stays unchecked until learner-run targeted checks are inspected.
+- Next exact step: learner runs `uv run --locked pytest tests/unit/test_audit.py -q`, Ruff
+  check/format and strict mypy, then shares actual outputs. Inspect one normalized row and
+  explain why an unobserved user/movie pair is not a dislike.

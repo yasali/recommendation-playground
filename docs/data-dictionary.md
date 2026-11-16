@@ -15,9 +15,25 @@ source row count has been performed. `tests/fixtures/tiny/` is not MovieLens dat
 | `ratings.csv`: `rating` | Finite half-star value from 0.5 through 5.0 | Normalize to integer half-star units 1–10; positive means at least 4.0 (8 units) |
 | `ratings.csv`: `timestamp` | Nonnegative integer UTC epoch seconds | At the origin is fitting data; later rows cannot alter the fit |
 
-The future source auditor will check exact required headers, nulls, field types, duplicate
-keys, missing movie references, timestamps and actual counts. A valid typed row declaration
-alone does not establish that a source file has those properties.
+The T005 `audit_source(movies_path, ratings_path)` parser now checks exact required headers,
+missing values, field types, duplicate keys, missing movie references and timestamps. It
+returns full normalized records **only to its custody-side caller** and an aggregate
+`AuditSummary`. No CLI, real acquisition, phase export or cutoff filtering exists yet.
+A valid typed row declaration alone does not establish source-file integrity.
+
+The summary reports movie/rating/user counts, unrated movie count, UTC timestamp range,
+rating histogram in integer half-star units, per-user and per-movie activity-count
+histograms, possible user–movie pairs and sparsity. Its user population consists of
+distinct users appearing in ratings; its movie population includes metadata-only rows.
+Sparsity is `1 - rating_count / (rated_user_count * movie_count)` when that denominator
+is nonzero, otherwise null. This is missing-observation density, not a measure of dislike.
+
+Audit failures use a safe error code/message. Row number, field and raw bad value are
+available only through an explicit `diagnostic` property for custody-side inspection;
+ordinary output must never serialize it. Duplicate identical and conflicting keys both
+fail. The parser does not silently choose a record or leak detailed offending keys in
+its string error. Full audit over a real file must occur in the learner's external
+custody context; the coding agent runs only synthetic checks.
 
 ## Synthetic fixture design
 
