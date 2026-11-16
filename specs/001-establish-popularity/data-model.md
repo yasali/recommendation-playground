@@ -54,3 +54,20 @@ A cold-user fallback may coexist with a partial reason.
 Profile identity is the snapshot-bound profile content hash. `release_id` is explicitly null in
 this feature because no release promotion exists; model/snapshot identity remains mandatory.
 Empty-partition and empty-coverage rules are defined in contracts/artifacts.md.
+
+## T003 concrete declaration representation
+
+Source/manifest/snapshot records now use frozen Pydantic models and immutable nested tuples.
+Epoch fields, including acquisition_utc, are nonnegative integer UTC seconds. Dataset schema is
+represented by rating_columns/movie_columns plus schema_version; source CSV parsing/required
+header checks remain T005. SourceMovie normalizes missing genres to empty and genre sets to
+sorted unique tuples. Member declarations are unique and sorted by normalized relative path.
+
+ExportManifest includes origin and window_end (the development window's upper boundary), plus
+row_count/min_timestamp/max_timestamp. Snapshot adds fit_row_count/catalogue_count so empty/null
+bounds are testable. Split summaries include per-partition content hashes and source_row_count;
+counts must sum, but actual row disjointness/completeness remains T007 verification. Full source
+and split declarations are custody-side; sanitization remains a separate export responsibility.
+
+Hashes and member row counts are declarations only until loaders inspect actual bytes/rows.
+Lexical path validation cannot detect symlinks. Records do not perform filesystem/network I/O.

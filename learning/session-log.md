@@ -270,3 +270,22 @@
   no real source data, fitting or evaluation execution is part of T003.
 - Interview/teaching evidence: seven guarded/contract checks plus observed doctor output support
   a software reliability example; an independent learner explanation is still needed.
+
+### T003 authored — 16 November 2026
+
+- Learner requested continuation after T003 scope/prediction prompt. Agent explained why origin=100
+  with max_timestamp=101 is invalid fitting data; independent learner diagnosis remains unassessed.
+- Authored strict frozen source, dataset/split/export manifest and snapshot records plus canonical
+  JSON/SHA-256 helpers. Fields use immutable tuples/nested records; empty bounds and per-role time
+  windows have explicit validators. No source reader, fitting or real-data access introduced.
+- Added independent expected-value/boundary tests, including a known empty-object SHA-256 digest.
+  Actual file hash checking, source key uniqueness, row completeness and symlink checks remain
+  later task responsibilities. No assertion that a valid declaration proves external truth.
+- Added Pydantic as a direct dependency using the already observed 2.14.3 lower bound. uv.lock
+  refresh and sync are learner-run and pending. Agent used Ruff format as a source edit only;
+  no tests, lint/type verification, dependency resolution or installation executed by agent.
+- Last verified previous implementation: 93f6b51; T002 evidence recorded in f82aa9e. T003 remains
+  unchecked. Next exact step: learner runs uv lock --python 3.12 and uv sync --locked --python 3.12,
+  shares output, then runs record tests and prior checks per runbook.
+- Teaching/interview note: correct types do not guarantee a valid temporal relationship; valid
+  declarations do not prove actual artifact integrity. Learner explanation remains pending.
