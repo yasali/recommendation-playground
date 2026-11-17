@@ -461,3 +461,21 @@
   about dependency sync or changed pinned bytes was not supplied; understanding unassessed.
 - Next exact step: learner executes mocked `tests/unit/test_acquisition.py` and the source
   quality checks, shares actual output, then agent addresses any failure before further T006 work.
+
+### T006 mocked-stream failure and repair — 17 November 2026
+
+- Last reviewed code/lock commits: 02a03a4 and 82b7ebb. Learner supplied targeted test
+  output: 4 failed, 33 passed in 0.59s. Three failures reported `httpx.StreamConsumed`
+  while reading the mock body; the encoded-response case returned `http_unavailable`
+  instead of the expected safe `encoded_response`. Ruff lint passed, 48 files were
+  formatted, and mypy found no issues in seven source files.
+- The learner chose “you fix and continue” rather than supplying a failure hypothesis.
+  Diagnosis and repair are agent-led; no diagnostic learning credit assigned.
+- The mocked 200 responses had preloaded `content` even though the downloader uses
+  `aiter_raw()` on a streaming response. The encoded mock was also interpreted before
+  the downloader's header guard. Replaced those mock bodies with an explicit asynchronous
+  byte stream; production downloader behavior is unchanged. Agent used Ruff format as a
+  source edit and reviewed the diff. No post-repair test result is claimed.
+- Next exact step: learner reruns `uv run --locked pytest tests/unit/test_acquisition.py -q`
+  and shares actual output. If it fails again, request a new hypothesis before diagnosis.
+  T006 remains open; source notice and atomic publication/CLI are not built.

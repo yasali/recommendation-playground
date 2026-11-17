@@ -186,6 +186,14 @@ def test_default_limits_are_the_reviewed_bounds() -> None:
     )
 
 
+class BytesStream(httpx.AsyncByteStream):
+    def __init__(self, payload: bytes):
+        self.payload = payload
+
+    async def __aiter__(self) -> AsyncIterator[bytes]:
+        yield self.payload
+
+
 def test_mock_download_writes_one_new_attempt_and_actual_hash(tmp_path: Path) -> None:
     payload = b"invented archive bytes"
     calls = 0
@@ -194,7 +202,7 @@ def test_mock_download_writes_one_new_attempt_and_actual_hash(tmp_path: Path) ->
         nonlocal calls
         calls += 1
         assert str(request.url) == OFFICIAL_ZIP_URL
-        return httpx.Response(200, content=payload)
+        return httpx.Response(200, stream=BytesStream(payload))
 
     attempt = tmp_path / "attempt.zip"
     receipt = asyncio.run(
@@ -214,7 +222,7 @@ def test_same_host_redirect_is_followed_at_most_three_times(tmp_path: Path) -> N
         calls += 1
         if calls == 1:
             return httpx.Response(302, headers={"Location": OFFICIAL_ZIP_URL})
-        return httpx.Response(200, content=b"approved second response")
+        return httpx.Response(200, stream=BytesStream(b"approved second response"))
 
     attempt = tmp_path / "redirect.zip"
     receipt = asyncio.run(
@@ -288,7 +296,7 @@ def test_invalid_http_body_metadata_is_rejected(
     tmp_path: Path, headers: dict[str, str], payload: bytes, code: str
 ) -> None:
     transport = httpx.MockTransport(
-        lambda request: httpx.Response(200, headers=headers, content=payload)
+        lambda request: httpx.Response(200, headers=headers, stream=BytesStream(payload))
     )
     attempt = tmp_path / "bad-body.zip"
     with pytest.raises(DownloadError) as caught:
@@ -300,22 +308,21 @@ def test_invalid_http_body_metadata_is_rejected(
 def test_declared_and_streamed_size_are_capped(tmp_path: Path) -> None:
     policy = replace(DEFAULT_DOWNLOAD_POLICY, max_bytes=4)
     declared = httpx.MockTransport(
-        lambda request: httpx.Response(200, headers={"Content-Length": "9"}, content=b"123456789")
+        lambda request: httpx.Response(
+            200, headers={"Content-Length": "9"}, stream=BytesStream(b"123456789")
+        )
     )
     attempt = tmp_path / "declared.zip"
     with pytest.raises(DownloadError, match="download_too_large"):
         asyncio.run(download_attempt(OFFICIAL_ZIP_URL, attempt, policy=policy, transport=declared))
     assert not attempt.exists()
 
-    streamed = httpx.MockTransport(lambda request: httpx.Response(200, stream=OneChunkStream()))
+    streamed = httpx.MockTransport(
+        lambda request: httpx.Response(200, stream=BytesStream(b"12345"))
+    )
     with pytest.raises(DownloadError, match="download_too_large"):
         asyncio.run(download_attempt(OFFICIAL_ZIP_URL, attempt, policy=policy, transport=streamed))
     assert not attempt.exists()
-
-
-class OneChunkStream(httpx.AsyncByteStream):
-    async def __aiter__(self) -> AsyncIterator[bytes]:
-        yield b"12345"
 
 
 class SlowStream(httpx.AsyncByteStream):
