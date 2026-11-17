@@ -14,6 +14,14 @@ stream cap. Failed attempts remove their partial file. The downloader is not a p
 command and cannot by itself designate bytes as trusted. The CLI acquisition command remains
 proposed until the rest of T006 is implemented.
 
+Checkpoint C adds an offline publisher for supplied archive and notice attempt files.
+It rejects a custody root inside this project, verifies both download receipts and the
+ZIP contents, audits required CSVs, writes hashes/counts and the source notice into a
+fresh staging directory, then publishes a manifest last. A repeated identical source
+reuses the existing pin; changed bytes or a changed notice are refused. Synthetic tests
+exercise this function. It still has no public acquisition or audit CLI, and no real
+source has been fetched or published.
+
 ## What belongs where
 
 | Location | May contain | Access in the ordinary development workflow |

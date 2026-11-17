@@ -494,3 +494,20 @@
 - Next exact step: explain why a passing mocked download cannot make source bytes
   trusted; then implement T006 source-notice custody and atomic publication in a
   bounded checkpoint. T006 stays open.
+
+### T006 checkpoint C authored; learner verification pending — 17 November 2026
+
+- Last reviewed commit: 7f00ae5, recording 37 passing mocked-download tests. The
+  learner replied “approve and continue” without explaining the mock-versus-real
+  boundary, so that concept remains unassessed.
+- Authored an offline custody publisher using supplied archive and notice attempts.
+  It rejects a project-internal custody root, checks receipt hashes, inspects ZIP
+  members, audits the full synthetic CSV source, retains archive/notice/member hashes
+  and actual counts, and stages a manifest last before publication. Existing matching
+  pins are reused after file verification; changed bytes/notice, corrupt pins, failed
+  audit and an occupied lock do not overwrite the source. Tests use invented files.
+- No real download, source notice or protected final rows were opened by the agent.
+  No test/lint/type output is claimed for this checkpoint; Ruff format was an edit.
+- Next exact step: learner runs targeted synthetic acquisition tests, Ruff lint/format
+  and mypy, then shares actual output. T006 remains unchecked; CLI orchestration and
+  learner-selected custody path review are still needed before real acquisition.

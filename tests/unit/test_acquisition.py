@@ -12,16 +12,21 @@ from pathlib import Path
 import httpx
 import pytest
 
+from recommendation_playground.data.audit import AuditError
 from recommendation_playground.data.custody import (
+    DATASET_ID,
     DEFAULT_DOWNLOAD_POLICY,
     DEFAULT_LIMITS,
+    OFFICIAL_NOTICE_URL,
     OFFICIAL_ZIP_URL,
     ArchiveLimits,
     CustodyError,
     DownloadError,
     DownloadPolicy,
+    DownloadReceipt,
     download_attempt,
     inspect_archive,
+    publish_custody_source,
 )
 
 
@@ -383,3 +388,131 @@ def test_download_defaults_match_reviewed_bounds() -> None:
         max_redirects=3,
         max_bytes=50 * 1024 * 1024,
     )
+
+
+def receipt(url: str, path: Path) -> DownloadReceipt:
+    payload = path.read_bytes()
+    return DownloadReceipt(
+        source_url=url,
+        resolved_url=url,
+        sha256=hashlib.sha256(payload).hexdigest(),
+        byte_count=len(payload),
+        redirect_count=0,
+    )
+
+
+def source_attempts(tmp_path: Path) -> tuple[Path, DownloadReceipt, Path, DownloadReceipt]:
+    archive = make_archive(tmp_path)
+    notice = tmp_path / "notice.html"
+    notice.write_bytes(b"synthetic source notice for a custody test")
+    return (
+        archive,
+        receipt(OFFICIAL_ZIP_URL, archive),
+        notice,
+        receipt(OFFICIAL_NOTICE_URL, notice),
+    )
+
+
+def test_synthetic_source_is_audited_and_atomically_published(tmp_path: Path) -> None:
+    archive, archive_receipt, notice, notice_receipt = source_attempts(tmp_path)
+    manifest = publish_custody_source(
+        tmp_path, archive, archive_receipt, notice, notice_receipt, acquisition_utc=1000
+    )
+    published = tmp_path / DATASET_ID
+    assert manifest.audit_status == "passed"
+    assert (manifest.movie_count, manifest.rating_count, manifest.acquisition_utc) == (1, 1, 1000)
+    assert manifest.archive_hash == archive_receipt.sha256
+    assert manifest.notice_hash == notice_receipt.sha256
+    assert [(member.path, member.row_count) for member in manifest.members] == [
+        ("ml-latest-small/movies.csv", 1),
+        ("ml-latest-small/ratings.csv", 1),
+    ]
+    assert (published / "source.zip").read_bytes() == archive.read_bytes()
+    assert (published / "source-notice.html").read_bytes() == notice.read_bytes()
+    assert (published / "ml-latest-small" / "movies.csv").is_file()
+    assert (published / "manifest.json").is_file()
+    assert not list(tmp_path.glob(f".{DATASET_ID}*"))
+
+
+def test_same_pinned_bytes_are_reused_without_overwrite(tmp_path: Path) -> None:
+    attempts = source_attempts(tmp_path)
+    first = publish_custody_source(tmp_path, *attempts, acquisition_utc=1000)
+    manifest_path = tmp_path / DATASET_ID / "manifest.json"
+    first_bytes = manifest_path.read_bytes()
+    second = publish_custody_source(tmp_path, *attempts, acquisition_utc=2000)
+    assert second == first
+    assert manifest_path.read_bytes() == first_bytes
+
+
+@pytest.mark.parametrize("changed_part", ["archive", "notice"])
+def test_changed_pinned_bytes_are_refused_without_replacement(
+    tmp_path: Path, changed_part: str
+) -> None:
+    archive, archive_receipt, notice, notice_receipt = source_attempts(tmp_path)
+    publish_custody_source(tmp_path, archive, archive_receipt, notice, notice_receipt)
+    published_manifest = tmp_path / DATASET_ID / "manifest.json"
+    original = published_manifest.read_bytes()
+    if changed_part == "archive":
+        changed = make_archive(
+            tmp_path,
+            {
+                "ml-latest-small/movies.csv": b"movieId,title,genres\n1,New,Drama\n",
+                "ml-latest-small/ratings.csv": b"userId,movieId,rating,timestamp\n1,1,4.0,100\n",
+            },
+            name="changed.zip",
+        )
+        archive, archive_receipt = changed, receipt(OFFICIAL_ZIP_URL, changed)
+    else:
+        notice.write_bytes(b"changed synthetic notice")
+        notice_receipt = receipt(OFFICIAL_NOTICE_URL, notice)
+    with pytest.raises(CustodyError, match="source_changed"):
+        publish_custody_source(tmp_path, archive, archive_receipt, notice, notice_receipt)
+    assert published_manifest.read_bytes() == original
+
+
+def test_failed_audit_leaves_no_published_or_staging_source(tmp_path: Path) -> None:
+    archive = make_archive(
+        tmp_path,
+        {
+            "ml-latest-small/movies.csv": b"movieId,title,genres\n1,Film,Drama\n",
+            "ml-latest-small/ratings.csv": b"userId,movieId,rating,timestamp\n1,99,4.0,100\n",
+        },
+    )
+    notice = tmp_path / "notice.html"
+    notice.write_bytes(b"synthetic notice")
+    with pytest.raises(AuditError, match="missing_movie_reference"):
+        publish_custody_source(
+            tmp_path,
+            archive,
+            receipt(OFFICIAL_ZIP_URL, archive),
+            notice,
+            receipt(OFFICIAL_NOTICE_URL, notice),
+        )
+    assert not (tmp_path / DATASET_ID).exists()
+    assert not list(tmp_path.glob(f".{DATASET_ID}*"))
+
+
+def test_existing_lock_is_preserved_and_blocks_publication(tmp_path: Path) -> None:
+    attempts = source_attempts(tmp_path)
+    lock = tmp_path / f".{DATASET_ID}.lock"
+    lock.write_text("other attempt", encoding="utf-8")
+    with pytest.raises(CustodyError, match="custody_busy"):
+        publish_custody_source(tmp_path, *attempts)
+    assert lock.read_text(encoding="utf-8") == "other attempt"
+    assert not (tmp_path / DATASET_ID).exists()
+
+
+def test_tampered_pinned_member_is_rejected(tmp_path: Path) -> None:
+    attempts = source_attempts(tmp_path)
+    publish_custody_source(tmp_path, *attempts)
+    movie_path = tmp_path / DATASET_ID / "ml-latest-small" / "movies.csv"
+    movie_path.write_bytes(b"tampered")
+    with pytest.raises(CustodyError, match="pinned_source_invalid"):
+        publish_custody_source(tmp_path, *attempts)
+
+
+def test_project_directory_cannot_be_custody_root(tmp_path: Path) -> None:
+    attempts = source_attempts(tmp_path)
+    project_root = Path(__file__).resolve().parents[2]
+    with pytest.raises(CustodyError, match="custody_inside_project"):
+        publish_custody_source(project_root, *attempts)

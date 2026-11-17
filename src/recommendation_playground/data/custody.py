@@ -1,10 +1,14 @@
 """Custody-side archive guards. No network or filesystem writes on import/inspection."""
 
 import asyncio
+import csv
 import hashlib
 import io
 import re
+import shutil
 import stat
+import tempfile
+import time
 import zipfile
 from dataclasses import dataclass
 from pathlib import Path
@@ -12,6 +16,19 @@ from typing import BinaryIO
 from urllib.parse import urljoin, urlsplit
 
 import httpx
+from pydantic import ValidationError
+
+from recommendation_playground.contracts import (
+    DatasetManifest,
+    ManifestMember,
+    canonical_json,
+)
+from recommendation_playground.data.audit import (
+    MOVIE_COLUMNS,
+    RATING_COLUMNS,
+    AuditError,
+    audit_source,
+)
 
 ARCHIVE_ROOT = "ml-latest-small"
 REQUIRED_MEMBERS = frozenset({"movies.csv", "ratings.csv"})
@@ -24,6 +41,10 @@ OFFICIAL_HOST = "files.grouplens.org"
 OFFICIAL_ZIP_URL = "https://files.grouplens.org/datasets/movielens/ml-latest-small.zip"
 OFFICIAL_NOTICE_URL = "https://files.grouplens.org/datasets/movielens/ml-latest-small-README.html"
 ALLOWED_REMOTE_NAMES = frozenset({"ml-latest-small.zip", "ml-latest-small-README.html"})
+DATASET_ID = "movielens-small"
+NOTICE_FILE = "source-notice.html"
+ARCHIVE_FILE = "source.zip"
+NOTICE_MAX_BYTES = 1024 * 1024
 
 
 @dataclass(frozen=True, slots=True)
@@ -230,6 +251,187 @@ class ArchiveInspection:
     archive_byte_count: int
     expanded_byte_count: int
     members: tuple[ArchiveMember, ...]
+
+
+def publish_custody_source(
+    custody_root: Path,
+    archive_attempt: Path,
+    archive_receipt: DownloadReceipt,
+    notice_attempt: Path,
+    notice_receipt: DownloadReceipt,
+    *,
+    acquisition_utc: int | None = None,
+) -> DatasetManifest:
+    """Audit and atomically publish one complete source in learner-selected custody.
+
+    This function consumes existing attempt files. It performs no network operation and
+    never replaces a published dataset. Detailed source errors remain in custody context.
+    """
+
+    if not custody_root.is_dir() or custody_root.is_symlink():
+        raise CustodyError("custody_root_unavailable")
+    project_root = Path(__file__).resolve().parents[3]
+    if custody_root.resolve().is_relative_to(project_root):
+        raise CustodyError("custody_inside_project")
+    if (
+        archive_receipt.source_url != OFFICIAL_ZIP_URL
+        or notice_receipt.source_url != OFFICIAL_NOTICE_URL
+    ):
+        raise CustodyError("source_receipt_mismatch")
+    _validate_remote_url(archive_receipt.resolved_url)
+    _validate_remote_url(notice_receipt.resolved_url)
+    if archive_attempt.is_symlink() or notice_attempt.is_symlink():
+        raise CustodyError("unsafe_source_path")
+    inspection = inspect_archive(archive_attempt, expected_sha256=archive_receipt.sha256)
+    try:
+        archive_bytes = archive_attempt.read_bytes()
+    except OSError as exc:
+        raise CustodyError("archive_unavailable") from exc
+    if (
+        hashlib.sha256(archive_bytes).hexdigest() != inspection.archive_sha256
+        or len(archive_bytes) != archive_receipt.byte_count
+    ):
+        raise CustodyError("attempt_changed")
+    try:
+        notice_bytes = notice_attempt.read_bytes()
+    except OSError as exc:
+        raise CustodyError("notice_unavailable") from exc
+    if not notice_bytes or len(notice_bytes) > NOTICE_MAX_BYTES:
+        raise CustodyError("invalid_notice")
+    notice_hash = hashlib.sha256(notice_bytes).hexdigest()
+    if notice_hash != notice_receipt.sha256 or len(notice_bytes) != notice_receipt.byte_count:
+        raise CustodyError("attempt_changed")
+    destination = custody_root / DATASET_ID
+    lock_path = custody_root / f".{DATASET_ID}.lock"
+    acquired_lock = False
+    try:
+        with lock_path.open("x"):
+            acquired_lock = True
+            if destination.exists() or destination.is_symlink():
+                existing = _verify_pinned_source(destination)
+                if (
+                    existing.archive_hash != inspection.archive_sha256
+                    or existing.notice_hash != notice_hash
+                ):
+                    raise CustodyError("source_changed")
+                return existing
+            stage = Path(tempfile.mkdtemp(prefix=f".{DATASET_ID}-attempt-", dir=custody_root))
+            try:
+                (stage / ARCHIVE_FILE).write_bytes(archive_bytes)
+                (stage / NOTICE_FILE).write_bytes(notice_bytes)
+                member_rows = _extract_and_count(archive_bytes, inspection, stage)
+                audited = audit_source(
+                    stage / ARCHIVE_ROOT / "movies.csv", stage / ARCHIVE_ROOT / "ratings.csv"
+                )
+                manifest = DatasetManifest(
+                    dataset_id=DATASET_ID,
+                    source_url=OFFICIAL_ZIP_URL,
+                    acquisition_utc=int(time.time())
+                    if acquisition_utc is None
+                    else acquisition_utc,
+                    archive_hash=inspection.archive_sha256,
+                    members=tuple(
+                        ManifestMember(
+                            path=member.path,
+                            sha256=member.sha256,
+                            row_count=member_rows[member.path],
+                        )
+                        for member in inspection.members
+                    ),
+                    notice_path=NOTICE_FILE,
+                    notice_hash=notice_hash,
+                    parser_version="source-csv-v1",
+                    rating_columns=RATING_COLUMNS,
+                    movie_columns=MOVIE_COLUMNS,
+                    rating_count=audited.summary.rating_count,
+                    movie_count=audited.summary.movie_count,
+                    audit_status="passed",
+                )
+                (stage / "manifest.json").write_text(
+                    canonical_json(manifest) + "\n", encoding="utf-8"
+                )
+                if destination.exists() or destination.is_symlink():
+                    raise CustodyError("destination_conflict")
+                stage.rename(destination)
+                return manifest
+            finally:
+                if stage.exists():
+                    shutil.rmtree(stage)
+    except FileExistsError as exc:
+        raise CustodyError("custody_busy") from exc
+    except AuditError:
+        raise
+    except (OSError, ValidationError, csv.Error, UnicodeError, zipfile.BadZipFile) as exc:
+        raise CustodyError("publication_failed") from exc
+    finally:
+        if acquired_lock:
+            try:
+                lock_path.unlink(missing_ok=True)
+            except OSError as exc:
+                raise CustodyError("lock_cleanup_failed") from exc
+
+
+def _extract_and_count(
+    archive_bytes: bytes, inspection: ArchiveInspection, stage: Path
+) -> dict[str, int]:
+    row_counts: dict[str, int] = {}
+    with zipfile.ZipFile(io.BytesIO(archive_bytes)) as archive:
+        for member in inspection.members:
+            output_path = stage / member.path
+            output_path.parent.mkdir(parents=True, exist_ok=True)
+            digest = hashlib.sha256()
+            with archive.open(member.path) as source, output_path.open("xb") as output:
+                while chunk := source.read(CHUNK_SIZE):
+                    output.write(chunk)
+                    digest.update(chunk)
+            if digest.hexdigest() != member.sha256:
+                raise CustodyError("attempt_changed")
+            if output_path.suffix == ".csv":
+                with output_path.open("r", encoding="utf-8", newline="") as rows:
+                    reader = csv.reader(rows, strict=True)
+                    next(reader, None)
+                    row_counts[member.path] = sum(1 for _ in reader)
+            else:
+                row_counts[member.path] = 0
+    return row_counts
+
+
+def _verify_pinned_source(destination: Path) -> DatasetManifest:
+    if not destination.is_dir() or destination.is_symlink():
+        raise CustodyError("pinned_source_invalid")
+    manifest_path = destination / "manifest.json"
+    archive_path = destination / ARCHIVE_FILE
+    notice_path = destination / NOTICE_FILE
+    member_root = destination / ARCHIVE_ROOT
+    if any(path.is_symlink() for path in (manifest_path, archive_path, notice_path, member_root)):
+        raise CustodyError("pinned_source_invalid")
+    try:
+        manifest = DatasetManifest.model_validate_json(manifest_path.read_text(encoding="utf-8"))
+        if (
+            manifest.dataset_id != DATASET_ID
+            or manifest.source_url != OFFICIAL_ZIP_URL
+            or manifest.audit_status != "passed"
+            or manifest.notice_path != NOTICE_FILE
+            or hashlib.sha256(notice_path.read_bytes()).hexdigest() != manifest.notice_hash
+        ):
+            raise CustodyError("pinned_source_invalid")
+        inspection = inspect_archive(archive_path, expected_sha256=manifest.archive_hash)
+        if tuple((member.path, member.sha256) for member in inspection.members) != tuple(
+            (member.path, member.sha256) for member in manifest.members
+        ):
+            raise CustodyError("pinned_source_invalid")
+        for member in inspection.members:
+            extracted = destination / member.path
+            if (
+                extracted.is_symlink()
+                or hashlib.sha256(extracted.read_bytes()).hexdigest() != member.sha256
+            ):
+                raise CustodyError("pinned_source_invalid")
+        return manifest
+    except CustodyError as exc:
+        raise CustodyError("pinned_source_invalid") from exc
+    except (OSError, ValidationError, UnicodeError) as exc:
+        raise CustodyError("pinned_source_invalid") from exc
 
 
 def inspect_archive(
