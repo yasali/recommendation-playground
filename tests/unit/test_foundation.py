@@ -66,7 +66,7 @@ def test_help_is_available_without_data(arguments: list[str], tmp_path: Path) ->
     result = run_guarded(code, tmp_path)
     assert result.returncode == 0, result.stderr
     assert "Usage:" in result.stdout
-    assert "Diagnostics only" in result.stdout
+    assert "Explicit custody data commands" in result.stdout
     assert "--help" in result.stdout
     assert list(tmp_path.iterdir()) == []
 

@@ -1,7 +1,8 @@
 # Proposed external interfaces
 
-None of these application commands or endpoints exist yet. Implement incrementally under reviewed
-tasks. CLI and HTTP MUST call the same recommendation service and immutable record validators.
+The `doctor`, `data acquire` and `data audit` CLI commands now exist. The other commands and
+HTTP endpoints below remain proposed until their bounded tasks are implemented. CLI and HTTP
+recommendations MUST eventually call the same service and immutable record validators.
 
 ## CLI
 

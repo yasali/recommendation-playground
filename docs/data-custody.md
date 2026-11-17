@@ -11,16 +11,24 @@ Checkpoint B adds a bounded HTTPS downloader that writes only to a new attempt f
 permits the official host over HTTPS, at most three same-host redirects, a 10-second connect
 timeout, 30-second read-inactivity timeout, 120-second overall download deadline and 50 MiB
 stream cap. Failed attempts remove their partial file. The downloader is not a publication
-command and cannot by itself designate bytes as trusted. The CLI acquisition command remains
-proposed until the rest of T006 is implemented.
+command and cannot by itself designate bytes as trusted.
 
 Checkpoint C adds an offline publisher for supplied archive and notice attempt files.
 It rejects a custody root inside this project, verifies both download receipts and the
 ZIP contents, audits required CSVs, writes hashes/counts and the source notice into a
 fresh staging directory, then publishes a manifest last. A repeated identical source
 reuses the existing pin; changed bytes or a changed notice are refused. Synthetic tests
-exercise this function. It still has no public acquisition or audit CLI, and no real
-source has been fetched or published.
+exercise this function. No real source has been fetched or published.
+
+Checkpoint D adds `recommendation-playground data acquire --source movielens-small
+--custody-root PATH` and `recommendation-playground data audit --manifest PATH
+--summary-out PATH`. These commands exist in the application, but the learner must
+review the external custody path, source conditions and synthetic checks before
+executing real acquisition. `data acquire` uses the fixed official ZIP and README
+URLs, records a custody-only failure file for a failed attempt, and does not retry.
+`data audit` verifies the pin and writes an aggregate JSON summary to a new path
+outside the pinned source. Neither command selects cutoffs, exports development
+rows, fits a model or evaluates final labels.
 
 ## What belongs where
 

@@ -4,13 +4,14 @@ import asyncio
 import csv
 import hashlib
 import io
+import json
 import re
 import shutil
 import stat
 import tempfile
 import time
 import zipfile
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 from typing import BinaryIO
 from urllib.parse import urljoin, urlsplit
@@ -27,6 +28,7 @@ from recommendation_playground.data.audit import (
     MOVIE_COLUMNS,
     RATING_COLUMNS,
     AuditError,
+    AuditSummary,
     audit_source,
 )
 
@@ -253,6 +255,90 @@ class ArchiveInspection:
     members: tuple[ArchiveMember, ...]
 
 
+def validate_custody_root(custody_root: Path) -> None:
+    """Reject obvious project-local storage before any network request."""
+
+    if not custody_root.is_dir() or custody_root.is_symlink():
+        raise CustodyError("custody_root_unavailable")
+    project_root = Path(__file__).resolve().parents[3]
+    if custody_root.resolve().is_relative_to(project_root):
+        raise CustodyError("custody_inside_project")
+
+
+async def acquire_source(
+    custody_root: Path, *, transport: httpx.AsyncBaseTransport | None = None
+) -> DatasetManifest:
+    """Explicitly fetch, audit and publish a source in external learner custody."""
+
+    validate_custody_root(custody_root)
+    try:
+        attempt_dir = Path(tempfile.mkdtemp(prefix=f".{DATASET_ID}-download-", dir=custody_root))
+    except OSError as exc:
+        raise CustodyError("custody_root_unavailable") from exc
+
+    async def fetch_and_publish() -> DatasetManifest:
+        archive_path = attempt_dir / "download.zip"
+        notice_path = attempt_dir / "download-notice.html"
+        archive_receipt = await download_attempt(
+            OFFICIAL_ZIP_URL, archive_path, transport=transport
+        )
+        notice_receipt = await download_attempt(
+            OFFICIAL_NOTICE_URL,
+            notice_path,
+            policy=replace(DEFAULT_DOWNLOAD_POLICY, max_bytes=NOTICE_MAX_BYTES),
+            transport=transport,
+        )
+        return publish_custody_source(
+            custody_root, archive_path, archive_receipt, notice_path, notice_receipt
+        )
+
+    try:
+        manifest = await asyncio.wait_for(
+            fetch_and_publish(), timeout=DEFAULT_DOWNLOAD_POLICY.total_timeout
+        )
+        shutil.rmtree(attempt_dir)
+        return manifest
+    except TimeoutError as exc:
+        failure: AuditError | CustodyError | DownloadError = DownloadError("timeout")
+        _record_failed_attempt(attempt_dir, failure)
+        raise failure from exc
+    except (AuditError, CustodyError, DownloadError) as exc:
+        _record_failed_attempt(attempt_dir, exc)
+        raise
+
+
+def audit_pinned_source(manifest_path: Path) -> tuple[DatasetManifest, AuditSummary]:
+    """Verify a published source and return aggregate information only."""
+
+    if manifest_path.name != "manifest.json" or manifest_path.parent.name != DATASET_ID:
+        raise CustodyError("invalid_manifest_path")
+    validate_custody_root(manifest_path.parent.parent)
+    manifest = _verify_pinned_source(manifest_path.parent)
+    source_root = manifest_path.parent / ARCHIVE_ROOT
+    audited = audit_source(source_root / "movies.csv", source_root / "ratings.csv")
+    if (
+        audited.summary.movie_count != manifest.movie_count
+        or audited.summary.rating_count != manifest.rating_count
+    ):
+        raise CustodyError("pinned_source_invalid")
+    return manifest, audited.summary
+
+
+def _record_failed_attempt(
+    attempt_dir: Path, error: AuditError | CustodyError | DownloadError
+) -> None:
+    record: dict[str, object] = {"code": error.code}
+    if isinstance(error, AuditError):
+        record["diagnostic"] = asdict(error.diagnostic)
+    try:
+        (attempt_dir / "failure.json").write_text(
+            json.dumps(record, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8"
+        )
+    except OSError:
+        # The safe error still reaches the CLI; the abandoned attempt stays untrusted.
+        pass
+
+
 def publish_custody_source(
     custody_root: Path,
     archive_attempt: Path,
@@ -268,11 +354,7 @@ def publish_custody_source(
     never replaces a published dataset. Detailed source errors remain in custody context.
     """
 
-    if not custody_root.is_dir() or custody_root.is_symlink():
-        raise CustodyError("custody_root_unavailable")
-    project_root = Path(__file__).resolve().parents[3]
-    if custody_root.resolve().is_relative_to(project_root):
-        raise CustodyError("custody_inside_project")
+    validate_custody_root(custody_root)
     if (
         archive_receipt.source_url != OFFICIAL_ZIP_URL
         or notice_receipt.source_url != OFFICIAL_NOTICE_URL

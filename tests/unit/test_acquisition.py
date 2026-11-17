@@ -2,6 +2,7 @@
 
 import asyncio
 import hashlib
+import json
 import stat
 import warnings
 import zipfile
@@ -11,7 +12,11 @@ from pathlib import Path
 
 import httpx
 import pytest
+from typer.testing import CliRunner
 
+from recommendation_playground import cli
+from recommendation_playground.cli import app
+from recommendation_playground.contracts import DatasetManifest
 from recommendation_playground.data.audit import AuditError
 from recommendation_playground.data.custody import (
     DATASET_ID,
@@ -24,6 +29,7 @@ from recommendation_playground.data.custody import (
     DownloadError,
     DownloadPolicy,
     DownloadReceipt,
+    acquire_source,
     download_attempt,
     inspect_archive,
     publish_custody_source,
@@ -516,3 +522,147 @@ def test_project_directory_cannot_be_custody_root(tmp_path: Path) -> None:
     project_root = Path(__file__).resolve().parents[2]
     with pytest.raises(CustodyError, match="custody_inside_project"):
         publish_custody_source(project_root, *attempts)
+
+
+def test_data_help_is_explicit_and_has_no_source_side_effects(tmp_path: Path) -> None:
+    runner = CliRunner()
+    result = runner.invoke(app, ["data", "acquire", "--help"])
+    assert result.exit_code == 0
+    assert "--custody-root" in result.stdout
+    assert "--source" in result.stdout
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_cli_acquire_and_audit_use_mocked_source_and_safe_summary(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    archive, _, notice, _ = source_attempts(tmp_path)
+    archive_bytes = archive.read_bytes()
+    notice_bytes = notice.read_bytes()
+    calls: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        url = str(request.url)
+        calls.append(url)
+        payload = archive_bytes if url == OFFICIAL_ZIP_URL else notice_bytes
+        return httpx.Response(200, stream=BytesStream(payload))
+
+    async def mocked_acquire(root: Path) -> DatasetManifest:
+        return await acquire_source(root, transport=httpx.MockTransport(handler))
+
+    monkeypatch.setattr(cli, "acquire_source", mocked_acquire)
+    runner = CliRunner()
+    acquired = runner.invoke(
+        app,
+        [
+            "data",
+            "acquire",
+            "--source",
+            DATASET_ID,
+            "--custody-root",
+            str(tmp_path),
+            "--json",
+        ],
+    )
+    assert acquired.exit_code == 0, acquired.output
+    assert calls == [OFFICIAL_ZIP_URL, OFFICIAL_NOTICE_URL]
+    report = json.loads(acquired.stdout)
+    assert report["audit_status"] == "passed"
+    assert report["rating_count"] == 1
+    manifest_path = tmp_path / DATASET_ID / "manifest.json"
+    assert report["manifest_path"] == str(manifest_path)
+
+    summary_path = tmp_path / "safe-summary.json"
+    audited = runner.invoke(
+        app,
+        [
+            "data",
+            "audit",
+            "--manifest",
+            str(manifest_path),
+            "--summary-out",
+            str(summary_path),
+            "--json",
+        ],
+    )
+    assert audited.exit_code == 0, audited.output
+    summary = json.loads(summary_path.read_text(encoding="utf-8"))
+    assert summary["summary"]["rating_count"] == 1
+    assert "Film" not in audited.stdout
+    assert "user_id" not in audited.stdout
+    assert summary["summary"]["sparsity"] == 0.0
+
+
+def test_cli_rejects_bad_source_before_network(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def forbidden_acquire(root: Path) -> object:
+        raise AssertionError("network path must not run")
+
+    monkeypatch.setattr(cli, "acquire_source", forbidden_acquire)
+    result = CliRunner().invoke(
+        app,
+        ["data", "acquire", "--source", "other", "--custody-root", str(tmp_path), "--json"],
+    )
+    assert result.exit_code == 2
+    assert result.stdout == ""
+    assert json.loads(result.stderr)["code"] == "unsupported_source"
+
+
+def test_cli_audit_does_not_replace_existing_summary(tmp_path: Path) -> None:
+    attempts = source_attempts(tmp_path)
+    publish_custody_source(tmp_path, *attempts)
+    summary_path = tmp_path / "safe-summary.json"
+    summary_path.write_text("old", encoding="utf-8")
+    result = CliRunner().invoke(
+        app,
+        [
+            "data",
+            "audit",
+            "--manifest",
+            str(tmp_path / DATASET_ID / "manifest.json"),
+            "--summary-out",
+            str(summary_path),
+            "--json",
+        ],
+    )
+    assert result.exit_code == 2
+    assert summary_path.read_text(encoding="utf-8") == "old"
+
+
+def test_cli_audit_does_not_write_inside_pinned_source(tmp_path: Path) -> None:
+    attempts = source_attempts(tmp_path)
+    publish_custody_source(tmp_path, *attempts)
+    pinned = tmp_path / DATASET_ID
+    result = CliRunner().invoke(
+        app,
+        [
+            "data",
+            "audit",
+            "--manifest",
+            str(pinned / "manifest.json"),
+            "--summary-out",
+            str(pinned / "safe-summary.json"),
+            "--json",
+        ],
+    )
+    assert result.exit_code == 2
+    assert json.loads(result.stderr)["code"] == "invalid_summary_path"
+    assert not (pinned / "safe-summary.json").exists()
+
+
+def test_failed_acquisition_retains_custody_only_failure_record(tmp_path: Path) -> None:
+    archive, _, _, _ = source_attempts(tmp_path)
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if str(request.url) == OFFICIAL_ZIP_URL:
+            return httpx.Response(200, stream=BytesStream(archive.read_bytes()))
+        return httpx.Response(404, stream=BytesStream(b"private response body"))
+
+    with pytest.raises(DownloadError, match="http_status"):
+        asyncio.run(acquire_source(tmp_path, transport=httpx.MockTransport(handler)))
+    assert not (tmp_path / DATASET_ID).exists()
+    attempts = list(tmp_path.glob(f".{DATASET_ID}-download-*"))
+    assert len(attempts) == 1
+    failure = json.loads((attempts[0] / "failure.json").read_text(encoding="utf-8"))
+    assert failure == {"code": "http_status"}

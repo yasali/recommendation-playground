@@ -527,3 +527,20 @@
 - Next exact step: learner explains whether a changed notice can reuse the old pin.
   Then implement the bounded `data acquire`/`data audit` CLI and synthetic integration
   checks; T006 remains open until those outputs are reviewed.
+
+### T006 CLI authored; learner verification pending — 17 November 2026
+
+- Last reviewed commit: df69068, recording 45 passing synthetic publication tests and
+  clean Ruff/mypy. Learner replied “continue” without the changed-notice explanation;
+  it remains unassessed.
+- Added explicit `data acquire` and `data audit` CLI commands. Acquisition validates
+  an external custody root before network use, fetches the fixed ZIP and notice into
+  a fresh attempt directory, then uses the audited publisher. Failure records stay
+  in custody; standard errors expose only codes. Audit verifies the pinned bytes and
+  writes aggregate-only JSON to a new path outside the source. Synthetic CLI tests
+  use a mocked HTTP transport; no real acquisition was run by the agent.
+- T006 remains unchecked until learner tests/help and source-policy review. `fit`,
+  split, development export and ranking commands still do not exist.
+- Next exact step: learner runs CLI help plus targeted synthetic acquisition/foundation
+  checks and quality checks, shares output. After passing checks, review the external
+  custody path and official notice before any real `data acquire` invocation.
