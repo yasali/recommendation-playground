@@ -511,3 +511,19 @@
 - Next exact step: learner runs targeted synthetic acquisition tests, Ruff lint/format
   and mypy, then shares actual output. T006 remains unchecked; CLI orchestration and
   learner-selected custody path review are still needed before real acquisition.
+
+### T006 offline publication checkpoint verified — 17 November 2026
+
+- Last reviewed implementation commit: 87e2b14. Learner reported 45 targeted
+  acquisition tests passed in 3.84s, Ruff lint passed, 48 files already formatted,
+  and mypy found no issues in seven source files.
+- This verifies the synthetic offline publisher paths tested here: completed staging,
+  unchanged-pin reuse, changed archive/notice refusal, failed-audit cleanup, lock
+  preservation, tamper rejection and project-root custody refusal. No real source
+  bytes, actual network behavior, external custody choice or CLI orchestration was
+  verified by these results.
+- The changed-notice prediction and explanation were not supplied. Keep source
+  custody reasoning unassessed independently of the passing implementation checks.
+- Next exact step: learner explains whether a changed notice can reuse the old pin.
+  Then implement the bounded `data acquire`/`data audit` CLI and synthetic integration
+  checks; T006 remains open until those outputs are reviewed.
