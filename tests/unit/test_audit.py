@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from recommendation_playground.data.audit import AuditError, AuditedSource, audit_source
+from recommendation_playground.data.audit import AuditedSource, AuditError, audit_source
 
 TINY = Path(__file__).resolve().parents[1] / "fixtures" / "tiny"
 MOVIES = "movieId,title,genres\n10,Film,Drama\n20,Other,(no genres listed)\n"

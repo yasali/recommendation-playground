@@ -415,3 +415,18 @@
 - Next exact step: learner executes targeted synthetic ZIP-guard tests and reports output.
   T006 remains open; network bounds, notices, atomic publication and CLI remain to build
   in later bounded checkpoints. The changed-byte refusal is a learning pause.
+
+### T006 ZIP-guard results and lint repair — 17 November 2026
+
+- Last reviewed code commit: 12bdd98. Learner supplied `tests/unit/test_acquisition.py`:
+  20 passed in 0.16s. Ruff format reported 48 files already formatted; mypy found no
+  issues in seven source files. These are synthetic-only results, not an actual download.
+- Ruff lint reported UP035 in `data/audit.py` (Iterator import location) and I001 in
+  `tests/unit/test_audit.py` (import ordering). The learner approved continuation instead
+  of giving a failure hypothesis, so diagnosis and repair were agent-led; no diagnostic
+  learning credit was assigned.
+- Agent changed only those two import blocks and used Ruff format as a source edit.
+  No post-repair lint or test result has been supplied. T006 remains open and the new
+  checkpoint needs a learner-run Ruff check.
+- Next exact step: learner runs `uv run --locked ruff check .` and reports output. Then
+  continue T006 with bounded HTTP fetching, notice custody and atomic publication.

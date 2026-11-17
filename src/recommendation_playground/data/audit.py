@@ -3,10 +3,11 @@
 import csv
 import re
 from collections import Counter
+from collections.abc import Iterator
 from dataclasses import dataclass, field
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
-from typing import Iterator, Literal
+from typing import Literal
 
 from recommendation_playground.contracts import SourceMovie, SourceRating
 
