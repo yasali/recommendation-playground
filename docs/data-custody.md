@@ -7,7 +7,12 @@ with synthetic data before any full-data fitting.
 T006 checkpoint A provides a read-only ZIP inspector for an already supplied archive.
 It validates the archive and member hashes, size caps, required CSV members, path safety,
 and an optional pinned SHA-256. It does not fetch, extract, publish, or audit source rows.
-The CLI acquisition command remains proposed until the rest of T006 is implemented.
+Checkpoint B adds a bounded HTTPS downloader that writes only to a new attempt file. It
+permits the official host over HTTPS, at most three same-host redirects, a 10-second connect
+timeout, 30-second read-inactivity timeout, 120-second overall download deadline and 50 MiB
+stream cap. Failed attempts remove their partial file. The downloader is not a publication
+command and cannot by itself designate bytes as trusted. The CLI acquisition command remains
+proposed until the rest of T006 is implemented.
 
 ## What belongs where
 

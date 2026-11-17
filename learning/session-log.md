@@ -430,3 +430,21 @@
   checkpoint needs a learner-run Ruff check.
 - Next exact step: learner runs `uv run --locked ruff check .` and reports output. Then
   continue T006 with bounded HTTP fetching, notice custody and atomic publication.
+
+### T006 checkpoint B authored; dependency sync pending — 17 November 2026
+
+- Learner supplied `All checks passed!` for the Ruff lint rerun after commit 3dc8b42.
+  This closes the two import findings; the ZIP guard's 20 synthetic tests, format and
+  mypy outputs were already reported. No changed-byte prediction was supplied.
+- Added stable HTTPX 0.28 series as a direct project dependency, pending learner-run lock
+  and sync. Authored a bounded HTTPS downloader using a fresh attempt path and synthetic
+  mocked responses. It checks official HTTPS host/path, no credentials/query, no automatic
+  retries, at most three same-host redirects, connect/read/overall deadlines, raw byte cap,
+  content length and safe failure cleanup. The HTTPX async streaming API was checked
+  against its official documentation; no real download was made.
+- T006 remains open. This checkpoint neither publishes a pinned source nor fetches the
+  separate README notice or exposes CLI commands. No new tests or type/lint checks were
+  executed by the agent; Ruff format was used only as a source edit.
+- Next exact step: learner resolves and syncs the new lock with Python 3.12, then runs
+  targeted mocked acquisition tests and reports output. The agent will inspect the lock
+  diff and any failure before continuing to notices and atomic publication.

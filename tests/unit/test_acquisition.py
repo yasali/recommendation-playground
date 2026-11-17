@@ -1,18 +1,26 @@
 """Synthetic archive guards only; no HTTP request or real MovieLens bytes."""
 
+import asyncio
 import hashlib
 import stat
 import warnings
 import zipfile
+from collections.abc import AsyncIterator
 from dataclasses import replace
 from pathlib import Path
 
+import httpx
 import pytest
 
 from recommendation_playground.data.custody import (
+    DEFAULT_DOWNLOAD_POLICY,
     DEFAULT_LIMITS,
+    OFFICIAL_ZIP_URL,
     ArchiveLimits,
     CustodyError,
+    DownloadError,
+    DownloadPolicy,
+    download_attempt,
     inspect_archive,
 )
 
@@ -175,4 +183,196 @@ def test_default_limits_are_the_reviewed_bounds() -> None:
         max_expanded_bytes=250 * 1024 * 1024,
         max_member_bytes=100 * 1024 * 1024,
         max_members=20,
+    )
+
+
+def test_mock_download_writes_one_new_attempt_and_actual_hash(tmp_path: Path) -> None:
+    payload = b"invented archive bytes"
+    calls = 0
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        nonlocal calls
+        calls += 1
+        assert str(request.url) == OFFICIAL_ZIP_URL
+        return httpx.Response(200, content=payload)
+
+    attempt = tmp_path / "attempt.zip"
+    receipt = asyncio.run(
+        download_attempt(OFFICIAL_ZIP_URL, attempt, transport=httpx.MockTransport(handler))
+    )
+    assert calls == 1
+    assert attempt.read_bytes() == payload
+    assert receipt.sha256 == hashlib.sha256(payload).hexdigest()
+    assert (receipt.byte_count, receipt.redirect_count) == (len(payload), 0)
+
+
+def test_same_host_redirect_is_followed_at_most_three_times(tmp_path: Path) -> None:
+    calls = 0
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        nonlocal calls
+        calls += 1
+        if calls == 1:
+            return httpx.Response(302, headers={"Location": OFFICIAL_ZIP_URL})
+        return httpx.Response(200, content=b"approved second response")
+
+    attempt = tmp_path / "redirect.zip"
+    receipt = asyncio.run(
+        download_attempt(OFFICIAL_ZIP_URL, attempt, transport=httpx.MockTransport(handler))
+    )
+    assert calls == 2
+    assert receipt.redirect_count == 1
+
+    def loop_handler(request: httpx.Request) -> httpx.Response:
+        nonlocal calls
+        calls += 1
+        return httpx.Response(302, headers={"Location": OFFICIAL_ZIP_URL})
+
+    calls = 0
+    failed = tmp_path / "loop.zip"
+    with pytest.raises(DownloadError, match="too_many_redirects"):
+        asyncio.run(
+            download_attempt(OFFICIAL_ZIP_URL, failed, transport=httpx.MockTransport(loop_handler))
+        )
+    assert calls == 4
+    assert not failed.exists()
+
+
+def test_cross_host_redirect_is_rejected_before_second_request(tmp_path: Path) -> None:
+    calls = 0
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        nonlocal calls
+        calls += 1
+        return httpx.Response(302, headers={"Location": "https://example.org/file.zip"})
+
+    attempt = tmp_path / "cross-host.zip"
+    with pytest.raises(DownloadError, match="unsafe_url"):
+        asyncio.run(
+            download_attempt(OFFICIAL_ZIP_URL, attempt, transport=httpx.MockTransport(handler))
+        )
+    assert calls == 1
+    assert not attempt.exists()
+
+
+@pytest.mark.parametrize("status", [404, 429, 500])
+def test_http_failure_is_not_retried_or_published(tmp_path: Path, status: int) -> None:
+    calls = 0
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        nonlocal calls
+        calls += 1
+        return httpx.Response(status, content=b"private error body")
+
+    attempt = tmp_path / "failed.zip"
+    with pytest.raises(DownloadError) as caught:
+        asyncio.run(
+            download_attempt(OFFICIAL_ZIP_URL, attempt, transport=httpx.MockTransport(handler))
+        )
+    assert caught.value.code == "http_status"
+    assert caught.value.status_code == status
+    assert "private error body" not in str(caught.value)
+    assert calls == 1
+    assert not attempt.exists()
+
+
+@pytest.mark.parametrize(
+    ("headers", "payload", "code"),
+    [
+        ({"Content-Length": "20"}, b"short", "length_mismatch"),
+        ({"Content-Encoding": "gzip"}, b"opaque", "encoded_response"),
+        ({"Content-Length": "bogus"}, b"opaque", "invalid_length"),
+    ],
+)
+def test_invalid_http_body_metadata_is_rejected(
+    tmp_path: Path, headers: dict[str, str], payload: bytes, code: str
+) -> None:
+    transport = httpx.MockTransport(
+        lambda request: httpx.Response(200, headers=headers, content=payload)
+    )
+    attempt = tmp_path / "bad-body.zip"
+    with pytest.raises(DownloadError) as caught:
+        asyncio.run(download_attempt(OFFICIAL_ZIP_URL, attempt, transport=transport))
+    assert caught.value.code == code
+    assert not attempt.exists()
+
+
+def test_declared_and_streamed_size_are_capped(tmp_path: Path) -> None:
+    policy = replace(DEFAULT_DOWNLOAD_POLICY, max_bytes=4)
+    declared = httpx.MockTransport(
+        lambda request: httpx.Response(200, headers={"Content-Length": "9"}, content=b"123456789")
+    )
+    attempt = tmp_path / "declared.zip"
+    with pytest.raises(DownloadError, match="download_too_large"):
+        asyncio.run(download_attempt(OFFICIAL_ZIP_URL, attempt, policy=policy, transport=declared))
+    assert not attempt.exists()
+
+    streamed = httpx.MockTransport(lambda request: httpx.Response(200, stream=OneChunkStream()))
+    with pytest.raises(DownloadError, match="download_too_large"):
+        asyncio.run(download_attempt(OFFICIAL_ZIP_URL, attempt, policy=policy, transport=streamed))
+    assert not attempt.exists()
+
+
+class OneChunkStream(httpx.AsyncByteStream):
+    async def __aiter__(self) -> AsyncIterator[bytes]:
+        yield b"12345"
+
+
+class SlowStream(httpx.AsyncByteStream):
+    async def __aiter__(self) -> AsyncIterator[bytes]:
+        await asyncio.sleep(0.05)
+        yield b"late"
+
+
+def test_total_deadline_and_read_timeout_fail_without_partial_file(tmp_path: Path) -> None:
+    policy = replace(DEFAULT_DOWNLOAD_POLICY, total_timeout=0.001)
+    slow = httpx.MockTransport(lambda request: httpx.Response(200, stream=SlowStream()))
+    attempt = tmp_path / "slow.zip"
+    with pytest.raises(DownloadError, match="timeout"):
+        asyncio.run(download_attempt(OFFICIAL_ZIP_URL, attempt, policy=policy, transport=slow))
+    assert not attempt.exists()
+
+    def timeout_handler(request: httpx.Request) -> httpx.Response:
+        raise httpx.ReadTimeout("synthetic inactivity", request=request)
+
+    with pytest.raises(DownloadError, match="timeout"):
+        asyncio.run(
+            download_attempt(
+                OFFICIAL_ZIP_URL, attempt, transport=httpx.MockTransport(timeout_handler)
+            )
+        )
+    assert not attempt.exists()
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "http://files.grouplens.org/datasets/movielens/ml-latest-small.zip",
+        "https://example.org/datasets/movielens/ml-latest-small.zip",
+        "https://user:secret@files.grouplens.org/datasets/movielens/ml-latest-small.zip",
+        OFFICIAL_ZIP_URL + "?token=secret",
+    ],
+)
+def test_unsafe_source_url_is_rejected_without_file(tmp_path: Path, url: str) -> None:
+    attempt = tmp_path / "unsafe.zip"
+    with pytest.raises(DownloadError, match="unsafe_url"):
+        asyncio.run(download_attempt(url, attempt))
+    assert not attempt.exists()
+
+
+def test_existing_attempt_is_not_replaced(tmp_path: Path) -> None:
+    attempt = tmp_path / "existing.zip"
+    attempt.write_bytes(b"pinned")
+    with pytest.raises(DownloadError, match="attempt_exists"):
+        asyncio.run(download_attempt(OFFICIAL_ZIP_URL, attempt))
+    assert attempt.read_bytes() == b"pinned"
+
+
+def test_download_defaults_match_reviewed_bounds() -> None:
+    assert DEFAULT_DOWNLOAD_POLICY == DownloadPolicy(
+        connect_timeout=10,
+        read_timeout=30,
+        total_timeout=120,
+        max_redirects=3,
+        max_bytes=50 * 1024 * 1024,
     )
