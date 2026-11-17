@@ -479,3 +479,18 @@
 - Next exact step: learner reruns `uv run --locked pytest tests/unit/test_acquisition.py -q`
   and shares actual output. If it fails again, request a new hypothesis before diagnosis.
   T006 remains open; source notice and atomic publication/CLI are not built.
+
+### T006 mocked-download checkpoint verified — 17 November 2026
+
+- Last reviewed repair commit: 71616fe. Learner supplied the targeted rerun result:
+  37 passed in 0.34s. This verifies the mocked download paths after replacing
+  pre-consumed response bodies with asynchronous byte streams.
+- Prior Ruff lint and mypy passed before the test-only repair; Ruff format was applied
+  to the changed test file by the agent. No actual HTTP request, notice fetch, archive
+  extraction, source audit or publication occurred.
+- Learning evidence: the learner executed and shared the result. They did not provide
+  a changed-pinned-bytes prediction, a failure hypothesis, or an explanation of why
+  mock success is insufficient to trust a real source. Keep those unassessed.
+- Next exact step: explain why a passing mocked download cannot make source bytes
+  trusted; then implement T006 source-notice custody and atomic publication in a
+  bounded checkpoint. T006 stays open.
