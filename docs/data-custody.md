@@ -4,6 +4,11 @@ Status: proposed workflow for the first real-data acquisition. No real dataset h
 acquired or approved through this document. Review this policy and rehearse phase denial
 with synthetic data before any full-data fitting.
 
+T006 checkpoint A provides a read-only ZIP inspector for an already supplied archive.
+It validates the archive and member hashes, size caps, required CSV members, path safety,
+and an optional pinned SHA-256. It does not fetch, extract, publish, or audit source rows.
+The CLI acquisition command remains proposed until the rest of T006 is implemented.
+
 ## What belongs where
 
 | Location | May contain | Access in the ordinary development workflow |
@@ -25,6 +30,8 @@ would require a separately reviewed OS account or verified sandbox.
    Keep the source URL, bundled notice, use conditions, acquisition timestamp and actual
    byte hashes with the custody manifest. Do not assume a changing download has the same
    bytes or conditions as an earlier run. Do not redistribute dataset rows by default.
+   The [GroupLens small-dataset README](https://files.grouplens.org/datasets/movielens/ml-latest-small-README.html)
+   identifies this as a development dataset whose published contents may change.
 2. Run acquisition and full audit explicitly from the learner-operated preparation path.
    Pin archive and member hashes, required headers, row counts, duplicate keys, references,
    rating scale and timestamp validity. Reject a failed audit; do not silently deduplicate.

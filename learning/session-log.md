@@ -396,3 +396,22 @@
 - Teaching/interview note: ask for the difference between a source audit over all rows
   and a fit constrained to one historical origin; a passing parser test alone does not
   prove the no-future fitting rule.
+
+### T006 checkpoint A authored — 17 November 2026
+
+- Last reviewed commit: 9e2bbf8, closing T005 software checks. The learner replied
+  “continue” without the T005 row-normalization or missing-observation explanation;
+  no concept mastery is recorded.
+- Asked for a T006 prediction about an archive whose bytes differ from the pinned hash.
+  No learner answer or execution output yet.
+- Authored a read-only ZIP inspector using only synthetic archives. It caps compressed,
+  member, expanded and member-count sizes; rejects unsafe paths, symlinks, unexpected or
+  missing members and mismatched pinned bytes; and records actual archive/member hashes.
+  No real archive, network request, extraction, publication or CLI acquisition command
+  was performed or implemented at this checkpoint.
+- Official source review: the GroupLens small README says the latest-small development
+  dataset may change, so pinned byte identity remains necessary. Actual source hashes
+  and contents have not been observed.
+- Next exact step: learner executes targeted synthetic ZIP-guard tests and reports output.
+  T006 remains open; network bounds, notices, atomic publication and CLI remain to build
+  in later bounded checkpoints. The changed-byte refusal is a learning pause.
