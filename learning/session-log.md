@@ -448,3 +448,16 @@
 - Next exact step: learner resolves and syncs the new lock with Python 3.12, then runs
   targeted mocked acquisition tests and reports output. The agent will inspect the lock
   diff and any failure before continuing to notices and atomic publication.
+
+### T006 HTTP dependency synchronized — 17 November 2026
+
+- Learner supplied `uv lock --python 3.12` output resolving 30 packages and adding
+  HTTPX 0.28.1 plus anyio, certifi, h11, httpcore and idna. `uv sync --locked --python 3.12`
+  installed those six packages and rebuilt/reinstalled the local application.
+- Agent inspected `uv.lock`: 70 inserted lines for those dependencies and direct HTTPX
+  metadata; no prior package versions changed. No MovieLens download or custody file is
+  indicated by the command output. Last reviewed implementation commit: 02a03a4.
+- T006 checkpoint B tests, lint and type checks remain unverified. The learner's prediction
+  about dependency sync or changed pinned bytes was not supplied; understanding unassessed.
+- Next exact step: learner executes mocked `tests/unit/test_acquisition.py` and the source
+  quality checks, shares actual output, then agent addresses any failure before further T006 work.
