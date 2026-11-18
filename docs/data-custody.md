@@ -45,6 +45,17 @@ boundary, not a security boundary against a process with the same filesystem ide
 Ignored files or same-user permissions do not provide strong isolation. Stronger isolation
 would require a separately reviewed OS account or verified sandbox.
 
+## Source-use review before acquisition
+
+The [official GroupLens `ml-latest-small` README](https://files.grouplens.org/datasets/movielens/ml-latest-small-README.html)
+calls this a development dataset whose bytes may change. Its usage conditions include
+acknowledging the dataset in resulting publications, avoiding implied GroupLens or
+University of Minnesota endorsement, keeping its conditions on redistribution, and
+obtaining GroupLens permission before commercial or revenue-bearing use. The learner
+reviews the full current README and decides whether the intended use fits those
+conditions. The command retains the notice bytes and their SHA-256; the learner then
+checks the acquired notice before treating the source as pinned.
+
 ## Source and preparation procedure
 
 1. Review the official small MovieLens source and the bundled README at acquisition time.

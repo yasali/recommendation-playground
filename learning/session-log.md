@@ -600,3 +600,16 @@
 - Teaching/interview note: ask why the raw archive must remain in the external
   evaluator directory, and why a clean offline audit cannot justify user-satisfaction
   or business-impact claims.
+
+### Source-condition review prepared — 18 November 2026
+
+- Agent rechecked the official GroupLens small-dataset README. It describes a
+  development dataset that may change and lists acknowledgment, no-endorsement,
+  redistribution and commercial-permission conditions. The custody guide now links
+  those conditions for learner review; no real source bytes were downloaded.
+- Last reviewed completion commit: dc9f690. T006 software is complete, while actual
+  acquisition, learner source-use decision, external custody path and conceptual
+  explanations remain pending.
+- Next exact step: learner reviews the linked official README and custody guide,
+  confirms the intended use is within the stated conditions, and chooses an existing
+  external evaluator directory. Then provide one exact `data acquire` terminal command.
