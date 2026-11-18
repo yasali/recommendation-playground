@@ -558,3 +558,16 @@
   review has been supplied, so the real `data acquire` command is not the next step.
 - Next exact step: learner runs locked Ruff lint/format and strict mypy, shares output.
   Then review the source notice/custody path before any real download.
+
+### T006 CLI typing repair — 18 November 2026
+
+- Last reviewed commit: ade4a14. Learner supplied Ruff format result, 48 files already
+  formatted, and mypy output with one error in `cli.py` at the safe-summary writer:
+  a `dict[str, Collection[str]]` argument was incompatible with `dict[str, object]`.
+  Ruff lint output was not included in that message.
+- The learner replied “continue” instead of giving a failure hypothesis. The agent
+  changed the writer's parameter to the read-only `Mapping[str, object]` interface,
+  which accepts the inferred dictionary without mutating it. This was an agent-led
+  diagnosis; no type-reasoning learning credit is assigned.
+- No post-repair mypy or lint result is claimed. T006 remains unchecked. Next exact
+  step: learner reruns locked mypy and Ruff lint, then shares actual output.

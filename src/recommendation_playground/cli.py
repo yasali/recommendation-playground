@@ -4,6 +4,7 @@ import asyncio
 import json
 import os
 import tempfile
+from collections.abc import Mapping
 from dataclasses import asdict
 from pathlib import Path
 from typing import Annotated, NoReturn
@@ -156,7 +157,7 @@ def data_audit(
         typer.echo(f"Safe summary: {summary_out}")
 
 
-def _write_new_json(path: Path, payload: dict[str, object]) -> None:
+def _write_new_json(path: Path, payload: Mapping[str, object]) -> None:
     descriptor, temporary = tempfile.mkstemp(prefix=".summary-", dir=path.parent)
     try:
         with os.fdopen(descriptor, "w", encoding="utf-8") as output:
