@@ -581,3 +581,22 @@
 - Next exact step: learner shares `uv run --locked mypy src/recommendation_playground`
   output. Then close T006 software work if clean and review external custody/source
   conditions before executing the real acquisition command.
+
+### T006 implementation verified — 18 November 2026
+
+- Learner supplied the post-repair mypy result: no issues in seven source files.
+  Together with 55 passing targeted CLI/acquisition/foundation tests, the reported
+  48-file formatting check and post-repair Ruff lint pass, T006 software deliverables
+  are checked complete. Last reviewed fix commit: b6378d8; lint evidence: c43c147.
+- Verification scope is synthetic and local. It does not prove a successful real
+  download, actual official archive shape, source conditions, strong host isolation,
+  final-label protection or learner understanding of changed-pin refusal.
+- Learner predictions/explanations about low ratings, changed source notices and
+  mock-versus-real trust remain unassessed; agent-led repairs are not learning credit.
+- Next exact step: learner reviews `docs/data-custody.md` and official small-dataset
+  README, selects an existing external evaluator directory outside this repository,
+  and shares the path/decision. Only then provide the exact learner-run real acquisition
+  command; the agent must not execute or inspect raw source bytes.
+- Teaching/interview note: ask why the raw archive must remain in the external
+  evaluator directory, and why a clean offline audit cannot justify user-satisfaction
+  or business-impact claims.

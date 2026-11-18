@@ -76,7 +76,7 @@ source audit and protocol. No popularity implementation before T010 completes.
     error details custody-only, safe aggregate counts to normal output.
   - Learning pause: trace one CSV row to normalized units; explain unknown observation versus dislike.
 
-- [ ] T006 [US1] Implement bounded custody acquisition in `src/recommendation_playground/data/custody.py`, `tests/unit/test_acquisition.py` and `src/recommendation_playground/cli.py`.
+- [x] T006 [US1] Implement bounded custody acquisition in `src/recommendation_playground/data/custody.py`, `tests/unit/test_acquisition.py` and `src/recommendation_playground/cli.py`.
   - Requirements: FR-001, FR-018; SC-006, SC-007. Depends: T005.
   - Inputs: synthetic HTTP/archive responses and reviewed source URL. Outputs: `data acquire`/audit
     help, notices/hash manifests, safe errors; no real download by agent.
