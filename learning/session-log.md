@@ -571,3 +571,13 @@
   diagnosis; no type-reasoning learning credit is assigned.
 - No post-repair mypy or lint result is claimed. T006 remains unchecked. Next exact
   step: learner reruns locked mypy and Ruff lint, then shares actual output.
+
+### T006 post-repair lint reported — 18 November 2026
+
+- Last reviewed fix commit: b6378d8. Learner replied `All checks passed`, consistent
+  with the requested Ruff lint check. No post-repair mypy summary was included; do not
+  infer type success from the lint message. The earlier 55 CLI/acquisition/foundation
+  tests and 48-file format check predate this annotation-only fix.
+- Next exact step: learner shares `uv run --locked mypy src/recommendation_playground`
+  output. Then close T006 software work if clean and review external custody/source
+  conditions before executing the real acquisition command.
