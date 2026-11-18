@@ -544,3 +544,17 @@
 - Next exact step: learner runs CLI help plus targeted synthetic acquisition/foundation
   checks and quality checks, shares output. After passing checks, review the external
   custody path and official notice before any real `data acquire` invocation.
+
+### T006 CLI help and synthetic integration checked — 18 November 2026
+
+- Last reviewed implementation commit: b8607a1. Learner supplied `data --help` output
+  listing `acquire` and `audit`, and the final targeted test summary: 55 passed in
+  1.02s for acquisition/foundation checks. No real source was acquired by those commands.
+- The prediction about whether help creates files or contacts GroupLens, and a learner
+  explanation of the result, were not supplied. Do not treat CLI success as learning
+  evidence beyond guided execution.
+- Quality checks for the CLI change (Ruff lint/format and mypy) have not yet been
+  reported. T006 stays unchecked. No external evaluator path or source-condition
+  review has been supplied, so the real `data acquire` command is not the next step.
+- Next exact step: learner runs locked Ruff lint/format and strict mypy, shares output.
+  Then review the source notice/custody path before any real download.
